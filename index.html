@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa 2026</title>
+<meta name="description" content="Write your Secret Santa letter and see everyone’s wishes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap">
+<style>
+/* ---------- Tokens ---------- */
+:root{
+  color-scheme:light;
+  --font-display:"Caprasimo","Cooper Black","Rockwell Extra Bold",Georgia,serif;
+  --font-hand:"Kalam","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+  --font-ui:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --gutter:clamp(1.1rem,4.5vw,3rem);
+
+  /* day: cranberry wrapping paper */
+  --wrap:#A61C2A; --wrap-deep:#7B101D; --wrap-glow:#C6303E; --wrap-dot:rgba(255,236,214,.13);
+  --on-wrap:#FFF4E3; --on-wrap-soft:rgba(255,244,227,.86);
+  --panel:rgba(74,6,16,.42); --panel-line:rgba(255,244,227,.3);
+  --paper:#FFF8EA; --paper-2:#F4E8CF; --paper-3:#E8D9B8;
+  --ink:#2B211A; --ink-soft:#66574A; --ink-faint:#7D6F61; --rule:rgba(43,33,26,.2);
+  --pen:#1C3F78;
+  --berry:#B3202C; --berry-deep:#84121D;
+  --holly:#0E5A45;
+  --kraft:#D8B07A; --kraft-edge:#B88E58; --kraft-ink:#33241A;
+  --brass:#FFD27A;
+  --wire:#4B0A13;
+  --bulb-0:#FFD46B; --bulb-1:#FFF7E6; --bulb-2:#45D9A8; --bulb-3:#93E3F4;
+  --liner:#0E5A45; --liner-dot:rgba(255,255,255,.16);
+  --focus:#FFE08A;
+  --shadow:rgba(40,2,8,.5);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    /* night: spruce wrapping paper */
+    --wrap:#0F3129; --wrap-deep:#071B16; --wrap-glow:#1A4D40; --wrap-dot:rgba(214,255,238,.07);
+    --on-wrap:#EEF6F1; --on-wrap-soft:rgba(238,246,241,.82);
+    --panel:rgba(0,0,0,.3); --panel-line:rgba(238,246,241,.24);
+    --paper:#F5EBD6; --paper-2:#E9DCBF; --paper-3:#DBCBA6;
+    --kraft:#CDA570; --kraft-edge:#A9824E; --kraft-ink:#2E2017;
+    --brass:#F0C56E;
+    --wire:#020B08;
+    --bulb-2:#FF6E7A;
+    --liner:#B3202C; --liner-dot:rgba(255,255,255,.14);
+    --shadow:rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --wrap:#0F3129; --wrap-deep:#071B16; --wrap-glow:#1A4D40; --wrap-dot:rgba(214,255,238,.07);
+  --on-wrap:#EEF6F1; --on-wrap-soft:rgba(238,246,241,.82);
+  --panel:rgba(0,0,0,.3); --panel-line:rgba(238,246,241,.24);
+  --paper:#F5EBD6; --paper-2:#E9DCBF; --paper-3:#DBCBA6;
+  --kraft:#CDA570; --kraft-edge:#A9824E; --kraft-ink:#2E2017;
+  --brass:#F0C56E;
+  --wire:#020B08;
+  --bulb-2:#FF6E7A;
+  --liner:#B3202C; --liner-dot:rgba(255,255,255,.14);
+  --shadow:rgba(0,0,0,.55);
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100%;background:var(--wrap);color:var(--on-wrap);font:400 1rem/1.55 var(--font-ui);-webkit-font-smoothing:antialiased}
+body.gated{overflow:hidden}
+body.gated .page{visibility:hidden}
+button,input,textarea{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:.3rem}
+#top:focus{outline:none}
+
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% -10%,var(--wrap-glow) 0,transparent 62%),
+    radial-gradient(var(--wrap-dot) 1.5px,transparent 2px) 0 0/34px 34px,
+    radial-gradient(var(--wrap-dot) 1.5px,transparent 2px) 17px 17px/34px 34px,
+    linear-gradient(var(--wrap),var(--wrap-deep))}
+#snow{position:absolute;inset:0;width:100%;height:100%}
+.page{position:relative;z-index:1;overflow-x:clip}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.7rem 1.4rem;border:0;border-radius:.6rem;font:700 1.05rem/1.1 var(--font-ui);cursor:pointer;transition:transform .08s ease,box-shadow .08s ease}
+.btn:active{transform:translateY(3px)}
+.btn-paper{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--wrap-deep)}
+.btn-paper:active{box-shadow:0 1px 0 var(--wrap-deep)}
+.btn-berry{background:var(--berry);color:#FFF4E3;box-shadow:0 4px 0 var(--berry-deep)}
+.btn-berry:active{box-shadow:0 1px 0 var(--berry-deep)}
+.btn-link{min-height:0;padding:.5rem .25rem;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ---------- Gate: the sealed envelope ---------- */
+.gate{position:fixed;inset:0;z-index:60;display:flex;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));text-align:center;overflow:auto;transition:opacity .5s ease}
+.gate-inner{display:flex;flex-direction:column;align-items:center;gap:1rem;margin:auto}
+.gate.gone{opacity:0;pointer-events:none}
+.gate-kicker,.gate-hint,.gate-quiet{transition:opacity .3s ease}
+.gate.opening .gate-kicker,.gate.opening .gate-hint,.gate.opening .gate-quiet{opacity:0}
+.gate-kicker{margin:0;max-width:22ch;font:400 clamp(1.3rem,1rem + 1.7vw,1.8rem)/1.3 var(--font-hand);text-wrap:balance}
+.envelope-shadow{margin-top:clamp(3.2rem,13vw,5rem);filter:drop-shadow(0 1.6rem 1.7rem var(--shadow))}
+.envelope{position:relative;width:min(27rem,84vw);aspect-ratio:3/2;perspective:60rem}
+.env-back{position:absolute;inset:0;border-radius:.6rem;background:radial-gradient(var(--liner-dot) 2px,transparent 2.5px) 0 0/18px 18px,var(--liner)}
+.env-card{position:absolute;inset:5% 6% 6%;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding-top:6%;border-radius:.3rem;background:var(--paper);color:var(--ink);transition:transform .75s cubic-bezier(.2,.9,.25,1) .4s}
+.env-card-hi{font:400 clamp(.95rem,3.4vw,1.2rem)/1.2 var(--font-hand);color:var(--ink-soft)}
+.env-card-title{font:400 clamp(1.7rem,7.5vw,2.6rem)/1 var(--font-display);color:var(--berry)}
+.env-card-year{margin-right:-.3em;font:700 clamp(.9rem,3vw,1.05rem)/1.3 var(--font-ui);letter-spacing:.3em;color:var(--holly)}
+.env-pocket{position:absolute;inset:0;z-index:2;border-radius:.6rem;overflow:hidden}
+.env-pocket i{position:absolute;inset:0}
+.env-l{background:var(--paper-2);clip-path:polygon(0 0,51% 53%,0 100%)}
+.env-r{background:var(--paper-2);clip-path:polygon(100% 0,49% 53%,100% 100%)}
+.env-b{background:var(--paper);clip-path:polygon(0 100%,50% 50%,100% 100%)}
+.env-flap{position:absolute;left:0;right:0;top:0;z-index:3;height:59%;border-radius:.6rem .6rem 0 0;background:linear-gradient(var(--paper-2),var(--paper-3));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .6s cubic-bezier(.5,0,.3,1),z-index 0s linear .28s}
+.env-flap::after{content:"";position:absolute;inset:0;opacity:0;background:radial-gradient(var(--liner-dot) 2px,transparent 2.5px) 0 0/18px 18px,var(--liner);transition:opacity 0s linear .28s}
+.seal{position:absolute;left:50%;top:57%;z-index:4;width:clamp(4.4rem,17vw,5.4rem);aspect-ratio:1;margin:0;padding:0;border:0;cursor:pointer;translate:-50% -50%;border-radius:47% 53% 51% 49%/52% 47% 53% 48%;
+  background:radial-gradient(circle at 34% 28%,#F0717A 0,#CB2C38 36%,#A31925 74%,#7F111C 100%);
+  box-shadow:0 .2rem 0 #6A0D16,0 .6rem 1.1rem rgba(60,0,8,.45);color:#FFE9C8;transition:opacity .3s ease,transform .3s ease}
+.seal-face{display:grid;place-items:center;width:72%;aspect-ratio:1;margin:14%;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,233,200,.35),inset 0 .15rem .3rem rgba(80,0,10,.5);font:400 clamp(1.7rem,7vw,2.2rem)/1 var(--font-display)}
+.seal::after{content:"";position:absolute;inset:-.35rem;border-radius:50%;border:2px solid var(--berry);opacity:0;animation:seal-ring 2.4s ease-out infinite}
+.seal:hover{transform:scale(1.05)}
+.seal:focus-visible{outline:3px solid var(--pen);outline-offset:5px;border-radius:50%}
+@keyframes seal-ring{0%{transform:scale(.85);opacity:.9}70%,100%{transform:scale(1.55);opacity:0}}
+.gate.opening .seal{opacity:0;transform:scale(1.35) rotate(24deg);pointer-events:none}
+.gate.opening .env-flap{transform:rotateX(180deg);z-index:0}
+.gate.opening .env-flap::after{opacity:1}
+.gate.opening .env-card{transform:translateY(-47%)}
+.gate-hint{margin:.5rem 0 0;max-width:30ch;color:var(--on-wrap-soft);text-wrap:balance}
+.gate-quiet{padding:.5rem .75rem;border:0;background:none;color:var(--on-wrap);font:600 1rem/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+
+/* ---------- Fairy lights ---------- */
+.lights{display:flex;height:4.4rem;padding:0 .2rem;overflow:hidden;pointer-events:none}
+.swag{position:relative;flex:1 1 0;height:1.5rem;margin:0 -1px;border-bottom:2px solid var(--wire);border-radius:0 0 50% 50%/0 0 100% 100%}
+.bulb{position:absolute;left:50%;top:calc(100% + .32rem);width:.8rem;height:1.15rem;translate:-50% 0;border-radius:50%/40% 40% 60% 60%;background:var(--c);opacity:.5;transition:opacity .28s ease,box-shadow .28s ease}
+.bulb::before{content:"";position:absolute;left:50%;top:-.34rem;width:.44rem;height:.4rem;translate:-50% 0;border-radius:.12rem .12rem 0 0;background:var(--wire)}
+.b0{--c:var(--bulb-0)}.b1{--c:var(--bulb-1)}.b2{--c:var(--bulb-2)}.b3{--c:var(--bulb-3)}
+.lights.glow .bulb{opacity:.92;box-shadow:0 0 .7rem .2rem var(--c);box-shadow:0 0 .7rem .2rem color-mix(in srgb,var(--c) 50%,transparent)}
+.lights .bulb.lit{opacity:1;transition-duration:.04s;box-shadow:0 0 .9rem .3rem var(--c);box-shadow:0 0 .9rem .32rem color-mix(in srgb,var(--c) 75%,transparent),0 0 2.2rem .8rem color-mix(in srgb,var(--c) 38%,transparent)}
+
+/* ---------- Hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(2.5rem,6vw,4.5rem);max-width:72rem;margin:0 auto;padding:clamp(1rem,3vw,2rem) var(--gutter) clamp(3.5rem,8vw,6rem)}
+.hero h1{margin:0;font:400 clamp(4rem,13.5vw,9rem)/.86 var(--font-display);letter-spacing:-.015em;text-shadow:0 .05em 0 var(--wrap-deep)}
+.hero h1 span{display:block}
+.lede{max-width:33ch;margin:1.6rem 0 1.8rem;font-size:clamp(1.1rem,1rem + .5vw,1.3rem);line-height:1.5;color:var(--on-wrap-soft);text-wrap:pretty}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.3rem}
+.stamp-wrap{position:relative;justify-self:center;width:min(100%,23rem);transform:rotate(2.5deg)}
+.stamp-shadow{position:relative;z-index:1;filter:drop-shadow(0 1.2rem 1.3rem var(--shadow))}
+.stamp{--p:.5rem;position:relative;padding:calc(var(--p)*2 + .1rem);background:var(--paper);color:var(--ink);
+  -webkit-mask:linear-gradient(#000 0 0) center/calc(100% - var(--p)*2) calc(100% - var(--p)*2) no-repeat,radial-gradient(circle,transparent calc(var(--p)*.6),#000 calc(var(--p)*.6 + .6px)) calc(var(--p)*-1) calc(var(--p)*-1)/calc(var(--p)*2) calc(var(--p)*2) round;
+  mask:linear-gradient(#000 0 0) center/calc(100% - var(--p)*2) calc(100% - var(--p)*2) no-repeat,radial-gradient(circle,transparent calc(var(--p)*.6),#000 calc(var(--p)*.6 + .6px)) calc(var(--p)*-1) calc(var(--p)*-1)/calc(var(--p)*2) calc(var(--p)*2) round}
+.stamp-frame{padding:1rem 1.1rem 1.05rem;border:2px solid var(--berry)}
+.stamp-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:.95rem;border-bottom:2px dotted var(--rule)}
+.stamp-value{margin:0;font:400 clamp(2.2rem,1.6rem + 2.4vw,3rem)/1 var(--font-display);color:var(--berry)}
+.stamp-value-note{max-width:17ch;margin:.4rem 0 0;font-size:.9rem;line-height:1.3;font-weight:500;color:var(--ink-soft)}
+.stamp-pic{flex:none;display:grid;place-items:center;width:4.7rem;aspect-ratio:1;border-radius:.35rem;background:var(--holly)}
+.stamp-pic svg{display:block;width:80%}
+.plan{display:grid;margin:0}
+.plan>div{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:.75rem;padding:.7rem 0;border-bottom:2px dotted var(--rule)}
+.plan>div:last-child{padding-bottom:.1rem;border-bottom:0}
+.plan dt{font-weight:600;color:var(--ink-soft)}
+.plan dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.plan small{display:block;font-size:.875rem;font-weight:600;color:var(--berry)}
+.postmark{position:absolute;left:-3rem;top:-3.2rem;width:15rem;transform:rotate(-13deg);pointer-events:none}
+.pm-out{z-index:0;color:var(--on-wrap);opacity:.5}
+.pm-in{z-index:2;color:var(--ink);opacity:.6;mix-blend-mode:multiply}
+
+@keyframes rise{from{opacity:0;transform:translateY(1.2rem)}}
+@keyframes drop{from{opacity:0;transform:translateY(-2rem) rotate(10deg) scale(1.08)}}
+@keyframes thunk{from{opacity:0;transform:rotate(-13deg) scale(1.6)}}
+@keyframes fade{from{opacity:0}}
+.revealed .lights{animation:fade .9s ease backwards}
+.revealed .hero h1 span{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.revealed .hero h1 span:nth-child(2){animation-delay:.09s}
+.revealed .lede{animation:rise .7s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.revealed .hero-actions{animation:rise .7s cubic-bezier(.2,.8,.2,1) .3s backwards}
+.revealed .stamp-wrap{animation:drop .65s cubic-bezier(.3,1.4,.5,1) .35s backwards}
+.revealed .postmark{animation:thunk .28s cubic-bezier(.3,1.3,.6,1) 1.05s backwards}
+
+/* ---------- Sections ---------- */
+.write,.mailroom{max-width:72rem;margin:0 auto;padding:0 var(--gutter) clamp(3.5rem,8vw,6rem)}
+.section-head{margin:0 0 1.8rem}
+.section-head h2{margin:0;font:400 clamp(2rem,1.4rem + 2.6vw,3.2rem)/1.04 var(--font-display);text-shadow:0 .05em 0 var(--wrap-deep)}
+.section-head p{max-width:52ch;margin:.65rem 0 0;font-size:1.05rem;color:var(--on-wrap-soft)}
+
+/* ---------- The letter ---------- */
+.write-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(13.5rem,17rem);align-items:start;gap:clamp(1.8rem,4vw,3rem)}
+.letter{--focus:var(--pen);position:relative;padding:clamp(1.4rem,4.5vw,2.8rem) clamp(1.2rem,5vw,3.4rem) clamp(1.4rem,4vw,2.4rem);border-radius:.2rem;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0) 26%),var(--paper);color:var(--ink);box-shadow:0 2.2rem 3rem -1.4rem var(--shadow),0 .15rem .5rem rgba(0,0,0,.18);transform:rotate(-.5deg);font:400 clamp(1.2rem,1.05rem + .6vw,1.45rem)/1.6 var(--font-hand)}
+.letterhead{margin:0 0 1.5rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule);text-align:center;font:600 .82rem/1.3 var(--font-ui);letter-spacing:.03em;color:var(--ink-faint)}
+.salute{margin:0 0 .7rem;font-size:1.15em;font-weight:700}
+.line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .55ch;margin:0 0 .8rem}
+.line label{flex:none}
+.letter input{flex:1 1 12ch;width:100%;min-width:0;padding:.05em .2em;border:0;border-bottom:2px dotted var(--ink-faint);border-radius:0;background:transparent;color:var(--pen);font:inherit;line-height:1.3;color-scheme:light}
+.letter #f-name{flex:0 1 13em}
+.letter input::placeholder{color:var(--ink-faint);opacity:1}
+.letter input:focus-visible{outline:none;border-bottom:2px solid var(--pen);background:rgba(28,63,120,.08)}
+.letter input[aria-invalid="true"]{border-bottom:2px solid var(--berry)}
+.val{display:none;color:var(--pen);overflow-wrap:anywhere}
+.is-posted input{display:none}
+.is-posted .val{display:inline}
+.is-posted .hint{display:none}
+.err{flex:1 0 100%;margin:.2rem 0 0;font:600 .9rem/1.35 var(--font-ui);color:var(--berry)}
+.wishes{margin:0 0 .4rem;padding-left:1.5em}
+.wishes li{margin-bottom:.5rem;padding-left:.2em}
+.wishes li::marker{font-weight:700;color:var(--berry)}
+.hint{margin:0 0 1.1rem;font:500 .9rem/1.4 var(--font-ui);color:var(--ink-soft)}
+.ps label{font-weight:700}
+.sign-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-top:1.4rem}
+.sign{margin:0;line-height:1.35}
+.sig{display:inline-block;min-width:9ch;min-height:1.35em;margin-top:.2rem;font-size:1.35em;font-weight:700;color:var(--pen);transform:rotate(-3deg);transform-origin:left center;overflow-wrap:anywhere}
+.sig:empty{border-bottom:2px dotted var(--ink-faint)}
+.posted-stamp{display:grid;justify-items:center;margin-right:.6rem;padding:.4rem .95rem .5rem;border:3px double var(--berry);border-radius:.3rem;color:var(--berry);opacity:.85;transform:rotate(-9deg);font-family:var(--font-ui)}
+.posted-stamp b{font:400 1.75rem/1 var(--font-display);letter-spacing:.03em}
+.posted-stamp span{margin-top:.2rem;font-size:.74rem;font-weight:700;letter-spacing:.08em}
+.posted-stamp.thunk{animation:thunk-posted .32s cubic-bezier(.3,1.4,.6,1) backwards}
+@keyframes thunk-posted{from{opacity:0;transform:rotate(-9deg) scale(1.9)}}
+.actions{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid var(--rule);font-family:var(--font-ui)}
+.actions-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}
+.fine{max-width:50ch;margin:.9rem 0 0;font:500 .9rem/1.45 var(--font-ui);color:var(--ink-soft)}
+.form-msg{margin:.9rem 0 0;padding:.7rem .9rem;border-left:4px solid var(--berry);background:rgba(179,32,44,.08);font:600 .95rem/1.45 var(--font-ui);color:var(--ink)}
+
+.rules{position:relative;padding:1.4rem 1.3rem 1.4rem;border-radius:.2rem;background:var(--paper-2);color:var(--ink);box-shadow:0 1.4rem 2rem -1rem var(--shadow);transform:rotate(1.2deg)}
+.rules::before{content:"";position:absolute;left:50%;top:-.75rem;width:5.5rem;height:1.5rem;translate:-50% 0;rotate:-3deg;background:repeating-linear-gradient(135deg,var(--berry) 0 .5rem,#FFF4E3 .5rem 1rem);opacity:.92;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.rules h3{margin:.4rem 0 .8rem;font:400 1.5rem/1.1 var(--font-display);color:var(--holly)}
+.rules ul{display:grid;gap:.65rem;margin:0;padding-left:1.1rem;font-size:.98rem;line-height:1.45}
+.rules li::marker{color:var(--berry)}
+
+/* ---------- The mailroom ---------- */
+.mail-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
+.mail-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}
+.count{margin:0;font-weight:700}
+.search input{width:13rem;max-width:100%;padding:.6rem 1rem;border:0;border-radius:99rem;background:var(--paper);color:var(--ink);font:500 1rem/1.3 var(--font-ui);color-scheme:light}
+.wall-note{max-width:32ch;margin:.4rem 0 0;font:400 clamp(1.3rem,1.1rem + 1vw,1.7rem)/1.35 var(--font-hand)}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));align-items:start;gap:2.8rem 1.7rem;margin:0;padding:1.6rem 0 0;list-style:none}
+.tags:empty{display:none}
+.tag-wrap{position:relative;rotate:var(--tilt,0deg);filter:drop-shadow(0 .8rem .9rem var(--shadow))}
+.tag-wrap::before,.tag-wrap::after{content:"";position:absolute;z-index:2;left:50%;top:-1.25rem;width:1rem;height:2.6rem;translate:-50% 0;border-radius:50%;pointer-events:none}
+.tag-wrap::before{border:.19rem solid #FFF4E3}
+.tag-wrap::after{border:.19rem dashed var(--berry)}
+.tag{--focus:var(--pen);position:relative;padding:2.7rem 1.15rem 1.2rem;background:repeating-linear-gradient(92deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px),var(--kraft);color:var(--kraft-ink);clip-path:polygon(1.5rem 0,calc(100% - 1.5rem) 0,100% 1.5rem,100% 100%,0 100%,0 1.5rem)}
+.tag::before{content:"";position:absolute;left:50%;top:.75rem;width:1rem;height:1rem;translate:-50% 0;border-radius:50%;background:var(--wrap-deep);box-shadow:0 0 0 .22rem var(--kraft-edge)}
+.tag-mine{display:inline-block;margin:0 0 .5rem;padding:.12rem .55rem;border-radius:.2rem;background:var(--berry);color:#FFF4E3;font:700 .76rem/1.5 var(--font-ui)}
+.tag-name{margin:0 0 .5rem;font:400 1.35rem/1.15 var(--font-display);overflow-wrap:anywhere}
+.tag-wishes{margin:0;padding-left:1.3em;font:400 1.15rem/1.4 var(--font-hand);overflow-wrap:anywhere}
+.tag-wishes li{margin-bottom:.15rem}
+.tag-wishes li::marker{font-weight:700}
+.tag-note{margin:.6rem 0 0;padding-top:.55rem;border-top:2px dotted rgba(51,36,26,.35);font:400 1.02rem/1.4 var(--font-hand);overflow-wrap:anywhere}
+.tag-note b{font-weight:700}
+.tag-admin{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;margin-top:.7rem;font:600 .85rem/1.3 var(--font-ui)}
+.mini{padding:.3rem .2rem;border:0;background:transparent;color:inherit;font:600 .85rem/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.mini.danger{padding:.35rem .7rem;border-radius:.4rem;background:var(--berry);color:#FFF4E3;font-weight:700;text-decoration:none}
+
+.foot{max-width:72rem;margin:0 auto;padding:0 var(--gutter) 7rem;font-size:.92rem;color:var(--on-wrap-soft)}
+.foot p{margin:0;max-width:60ch}
+
+/* ---------- Carol player and toast ---------- */
+.player{position:fixed;right:0;bottom:0;z-index:40;padding:0 1rem calc(1rem + env(safe-area-inset-bottom,0px)) 1rem;pointer-events:none}
+.player-pill{--focus:var(--pen);display:flex;align-items:center;gap:.3rem;padding:.35rem .7rem .35rem .35rem;border-radius:99rem;background:var(--paper);color:var(--ink);box-shadow:0 .7rem 1.5rem var(--shadow),0 0 0 1px rgba(0,0,0,.08);pointer-events:auto}
+.player button{display:grid;place-items:center;flex:none;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.player button svg{width:1.35rem;height:1.35rem}
+.player .pl-main{background:var(--berry);color:#FFF4E3}
+.pl-main .i-pause{display:none}
+.is-playing .pl-main .i-pause{display:block}
+.is-playing .pl-main .i-play{display:none}
+.pl-label{max-width:10.5rem;padding:0 .3rem 0 .45rem;overflow:hidden;font-size:.9rem;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+.pl-vol{display:flex;align-items:center}
+.pl-vol input{width:4.6rem;accent-color:var(--berry);color-scheme:light}
+.toast{position:fixed;left:50%;bottom:0;z-index:70;max-width:min(92vw,30rem);margin-bottom:calc(5.4rem + env(safe-area-inset-bottom,0px));padding:.75rem 1.1rem;border-radius:.7rem;background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 .8rem 1.6rem var(--shadow);translate:-50% 150%;opacity:0;pointer-events:none;transition:translate .3s ease,opacity .3s ease}
+.toast.show{translate:-50% 0;opacity:1}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width:56rem){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .stamp-wrap{margin-top:1.5rem}
+  .write-grid{grid-template-columns:minmax(0,1fr)}
+  .rules{transform:none}
+}
+@media (max-width:40rem){
+  .letter{transform:none}
+  .postmark{left:-1.7rem;top:-2.7rem;width:12rem}
+  .pl-vol{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .seal::after{display:none}
+}
+</style>
+</head>
+<body class="gated">
+
+<div class="sky" aria-hidden="true"><canvas id="snow"></canvas></div>
+
+<!-- The sealed envelope everyone sees first. Breaking the seal is the click that lets the carols start. -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-kicker">
+ <div class="gate-inner">
+  <p class="gate-kicker" id="gate-kicker">Special delivery from the North Pole, addressed to you</p>
+  <div class="envelope-shadow">
+    <div class="envelope">
+      <div class="env-back"></div>
+      <div class="env-card" aria-hidden="true">
+        <span class="env-card-hi">You’re on the nice list</span>
+        <span class="env-card-title">Secret Santa</span>
+        <span class="env-card-year">2026</span>
+      </div>
+      <div class="env-pocket" aria-hidden="true"><i class="env-l"></i><i class="env-r"></i><i class="env-b"></i></div>
+      <div class="env-flap" aria-hidden="true"></div>
+      <button class="seal" id="open-music" type="button" aria-describedby="gate-hint">
+        <span class="seal-face" aria-hidden="true">S</span>
+        <span class="sr-only">Break the seal and open the invitation</span>
+      </button>
+    </div>
+  </div>
+  <p class="gate-hint" id="gate-hint">Break the seal to open it. Carols start playing when you do.</p>
+  <button class="gate-quiet" id="open-quiet" type="button">Open without music</button>
+ </div>
+</div>
+
+<div class="page" id="page" inert>
+  <div class="lights glow" id="lights" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1 id="top" tabindex="-1"><span>Secret</span> <span>Santa</span> <span class="sr-only">2026</span></h1>
+      <p class="lede">The office tradition is back. Write your wish list, seal it, and leave the rest to whoever draws your name.</p>
+      <div class="hero-actions">
+        <button class="btn btn-paper" id="to-letter" type="button">Write my letter</button>
+      </div>
+    </div>
+
+    <div class="stamp-wrap">
+      <svg class="postmark pm-out" viewBox="0 0 250 124" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="pm-a1" d="M22 62a40 40 0 0 1 80 0"/>
+          <path id="pm-b1" d="M14 62a48 48 0 0 0 96 0"/>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <circle cx="62" cy="62" r="56"/>
+          <circle cx="62" cy="62" r="33"/>
+          <path d="M124 34q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M128 53q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M128 72q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M124 91q11-9 22 0t22 0 22 0 22 0 22 0"/>
+        </g>
+        <g fill="currentColor" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-weight="700">
+          <text font-size="12.5" letter-spacing="2.2"><textPath href="#pm-a1" startOffset="50%">NORTH POLE</textPath></text>
+          <text font-size="12.5" letter-spacing="2.2"><textPath href="#pm-b1" startOffset="50%">MAILROOM</textPath></text>
+          <text x="62" y="69.5" font-size="21" font-weight="400" font-family="Caprasimo, 'Cooper Black', Georgia, serif">2026</text>
+        </g>
+      </svg>
+      <div class="stamp-shadow">
+      <div class="stamp">
+        <svg class="postmark pm-in" viewBox="0 0 250 124" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="pm-a2" d="M22 62a40 40 0 0 1 80 0"/>
+          <path id="pm-b2" d="M14 62a48 48 0 0 0 96 0"/>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+          <circle cx="62" cy="62" r="56"/>
+          <circle cx="62" cy="62" r="33"/>
+          <path d="M124 34q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M128 53q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M128 72q11-9 22 0t22 0 22 0 22 0 22 0"/>
+          <path d="M124 91q11-9 22 0t22 0 22 0 22 0 22 0"/>
+        </g>
+        <g fill="currentColor" text-anchor="middle" font-family="Figtree, system-ui, sans-serif" font-weight="700">
+          <text font-size="12.5" letter-spacing="2.2"><textPath href="#pm-a2" startOffset="50%">NORTH POLE</textPath></text>
+          <text font-size="12.5" letter-spacing="2.2"><textPath href="#pm-b2" startOffset="50%">MAILROOM</textPath></text>
+          <text x="62" y="69.5" font-size="21" font-weight="400" font-family="Caprasimo, 'Cooper Black', Georgia, serif">2026</text>
+        </g>
+      </svg>
+        <div class="stamp-frame">
+          <div class="stamp-top">
+            <div>
+              <p class="stamp-value" id="plan-budget">…</p>
+              <p class="stamp-value-note" id="plan-budget-note">Checking the plan</p>
+            </div>
+            <div class="stamp-pic" aria-hidden="true">
+              <svg viewBox="0 0 96 96" focusable="false">
+                <path d="M17 66C19 40 34 15 55 14c16-1 27 9 30 24-8-6-16-6-22-1 8 8 13 18 15 29z" fill="#D8303C"/>
+                <rect x="9" y="62" width="78" height="19" rx="9.5" fill="#FFF8EA"/>
+                <circle cx="84" cy="40" r="9.5" fill="#FFF8EA"/>
+              </svg>
+            </div>
+          </div>
+          <dl class="plan">
+            <div><dt>When</dt><dd><span id="plan-when">…</span><small id="plan-when-sub"></small></dd></div>
+            <div><dt>Where</dt><dd id="plan-where">…</dd></div>
+            <div id="plan-close-row" hidden><dt>Reply by</dt><dd id="plan-close"></dd></div>
+          </dl>
+        </div>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="write" id="write" aria-labelledby="write-h">
+      <div class="section-head">
+        <h2 id="write-h">Your letter to Santa</h2>
+        <p>It takes about a minute, and you can change it later.</p>
+      </div>
+      <div class="write-grid">
+        <form class="letter" id="letter" novalidate>
+          <p class="letterhead" aria-hidden="true">From the desk of someone on the nice list</p>
+
+          <p class="salute">Dear Secret Santa,</p>
+
+          <div class="line">
+            <label for="f-name">My name is</label>
+            <input id="f-name" name="name" type="text" maxlength="60" autocomplete="name" placeholder="your full name" required aria-describedby="e-name">
+            <span class="val" data-for="name"></span>
+            <span class="after">and I’ve been good this year. Mostly.</span>
+            <p class="err" id="e-name" hidden></p>
+          </div>
+
+          <p class="line" id="wish-intro">If you’re short of ideas, any of these would make my December:</p>
+          <ol class="wishes" aria-labelledby="wish-intro">
+            <li>
+              <label class="sr-only" for="f-w1">First wish</label>
+              <input id="f-w1" name="w1" type="text" maxlength="120" autocomplete="off" placeholder="a cosy hoodie, size M" required aria-describedby="e-w1">
+              <span class="val" data-for="w1"></span>
+              <p class="err" id="e-w1" hidden></p>
+            </li>
+            <li>
+              <label class="sr-only" for="f-w2">Second wish, optional</label>
+              <input id="f-w2" name="w2" type="text" maxlength="120" autocomplete="off" placeholder="or a desk plant that forgives neglect" aria-describedby="e-w2">
+              <span class="val" data-for="w2"></span>
+              <p class="err" id="e-w2" hidden></p>
+            </li>
+            <li>
+              <label class="sr-only" for="f-w3">Third wish, optional</label>
+              <input id="f-w3" name="w3" type="text" maxlength="120" autocomplete="off" placeholder="or really good coffee beans" aria-describedby="e-w3">
+              <span class="val" data-for="w3"></span>
+              <p class="err" id="e-w3" hidden></p>
+            </li>
+          </ol>
+          <p class="hint">One wish is enough. Two or three give your Santa options.</p>
+
+          <div class="line ps" id="ps-line">
+            <label for="f-note">P.S.</label>
+            <input id="f-note" name="note" type="text" maxlength="200" autocomplete="off" placeholder="sizes, colours, allergies, things I already own" aria-describedby="e-note">
+            <span class="val" data-for="note"></span>
+            <p class="err" id="e-note" hidden></p>
+          </div>
+
+          <div class="sign-row">
+            <p class="sign">Yours hopefully,<br><span class="sig" id="sig" aria-hidden="true"></span></p>
+            <div class="posted-stamp" id="posted-stamp" hidden aria-hidden="true"><b>Posted</b><span id="posted-date">North Pole mailroom</span></div>
+          </div>
+
+          <div class="actions">
+            <div class="actions-row">
+              <button class="btn btn-berry" id="send" type="submit">Seal and send</button>
+              <button class="btn btn-berry" id="edit" type="button" hidden>Edit my letter</button>
+              <button class="btn btn-link" id="cancel-edit" type="button" hidden>Keep it as it was</button>
+            </div>
+            <p class="fine" id="letter-note">Everyone who has this link can read your name and wishes in the mailroom below.</p>
+            <p class="form-msg" id="form-msg" role="alert" hidden></p>
+          </div>
+        </form>
+
+        <aside class="rules" aria-labelledby="rules-h">
+          <h3 id="rules-h">Mailroom rules</h3>
+          <ul>
+            <li id="rule-budget" hidden></li>
+            <li>Describe the gift in words. Links won’t go through.</li>
+            <li>Ask for things, not vouchers, coupons or gift cards.</li>
+            <li>Keep the secret. No hints about who you’re buying for.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="mailroom" id="mailroom" aria-labelledby="mail-h">
+      <div class="section-head mail-head">
+        <div>
+          <h2 id="mail-h">The mailroom</h2>
+          <p id="mail-sub">Every letter sent so far. Once you know who you’re buying for, look up their wishes here.</p>
+        </div>
+        <div class="mail-tools">
+          <p class="count" id="count" aria-live="polite"></p>
+          <label class="search" id="search-wrap" hidden><span class="sr-only">Find a name</span><input id="search" type="search" placeholder="Find a name" autocomplete="off"></label>
+        </div>
+      </div>
+      <p class="wall-note" id="wall-note">Fetching the mailbag…</p>
+      <ul class="tags" id="tags"></ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <p>The carols are traditional tunes, played by a little music box that lives in this page. Letters are saved in the organiser’s spreadsheet.</p>
+  </footer>
+</div>
+
+<div class="player" id="player" hidden>
+  <div class="player-pill" role="group" aria-label="Carols">
+    <button class="pl-main" id="pl-toggle" type="button" aria-label="Play the carols">
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19.5 12z" fill="currentColor"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+    </button>
+    <span class="pl-label" id="pl-label" aria-live="polite">Play the carols</span>
+    <button id="pl-next" type="button" aria-label="Next carol">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 5.5v13l9.5-6.5zM16.6 5.5h2.6v13h-2.6z" fill="currentColor"/></svg>
+    </button>
+    <label class="pl-vol"><span class="sr-only">Volume</span><input id="pl-volume" type="range" min="0" max="100" value="55"></label>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage is optional */ } }
+  };
+
+  /* =====================================================================
+     Carols. Traditional melodies (all published well before 1929), written
+     out as note:beats tokens and played by a small Web Audio music box.
+     Everything is written in C and moved to a comfortable key with `shift`.
+     ===================================================================== */
+  const JB_A  = 'E5 E5 E5:2 | E5 E5 E5:2 | E5 G5 C5:1.5 D5:.5 | E5:4 |';
+  const JB_B1 = 'F5 F5 F5:1.5 F5:.5 | F5 E5 E5 E5:.5 E5:.5 | E5 D5 D5 E5 | D5:2 G5:2 |';
+  const JB_B2 = 'F5 F5 F5:1.5 F5:.5 | F5 E5 E5 E5:.5 E5:.5 | G5 G5 F5 D5 | C5:4 |';
+  const JB_V  = 'G4 E5 D5 C5 | G4:3 G4:.5 G4:.5 | G4 E5 D5 C5 | A4:4 | A4 F5 E5 D5 | B4:4 | G5 G5 F5 D5 | E5:4 | ' +
+                'G4 E5 D5 C5 | G4:4 | G4 E5 D5 C5 | A4:3 A4 | A4 F5 E5 D5 | G5 G5 G5 G5 | A5 G5 F5 D5 | C5:2 G5:2 |';
+  const JB_CH = [JB_A, JB_B1, JB_A, JB_B2].join(' ');
+  const JB_CH_CHORDS = 'C C C C F C D7 G7 C C C C F C G7 C';
+  const JB_V_CHORDS  = 'C C C F Dm G7 G7 C C C C F Dm G7 G7 C,G7';
+
+  const DH_A = 'G5:1.5 F5:.5 E5 D5 | C5 D5 E5 C5 | D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 | C5 B4 C5:2 |';
+  const DH_B = 'D5:1.5 E5:.5 F5 D5 | E5:1.5 F5:.5 G5 D5 | E5:.5 F#5:.5 G5 A5:.5 B5:.5 C6 | B5 A5 G5:2 |';
+  const DH_C = 'G5:1.5 F5:.5 E5 D5 | C5 D5 E5 C5 | A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 | E5 D5 C5:2 |';
+  const DH = [DH_A, DH_A, DH_B, DH_C].join(' ');
+  const DH_CHORDS = 'C C G7,C C,G7,C,C  C C G7,C C,G7,C,C  G C,G Em,D7 G,D7,G,G  C C F,C C,G7,C,C';
+
+  const JW = 'C5 B4:.75 A4:.25 | G4:1.5 F4:.5 | E4 D4 | C4:1.5 G4:.5 | A4:1.5 A4:.5 | B4:1.5 B4:.5 | C5:1.5 C5:.5 | ' +
+             'C5:.5 B4:.5 A4:.5 G4:.5 | G4:.75 F4:.25 E4:.5 C5:.5 | C5:.5 B4:.5 A4:.5 G4:.5 | G4:.75 F4:.25 E4:.5 E4:.5 | ' +
+             'E4:.5 E4:.5 E4:.5 E4:.25 F4:.25 | G4:1.5 F4:.25 E4:.25 | D4:.5 D4:.5 D4:.5 D4:.25 E4:.25 | F4:1.5 E4:.25 D4:.25 | ' +
+             'C4:.5 C5 A4:.5 | G4:.75 F4:.25 E4:.5 F4:.5 | E4 D4 | C4:2 |';
+  const JW_CHORDS = 'C C C,G7 C F G7 C  C C C C  C C G7 G7  C,F C C,G7 C';
+
+  const CT_A  = 'C5:.75 C5:.25 C5:1.5 D5:.5 | E5:.75 E5:.25 E5:1.5 E5:.5 | D5:.5 E5:.5 F5 B4 |';
+  const CT_A1 = CT_A + ' D5 C5 R:.5 G4:.5 |';
+  const CT_A2 = CT_A + ' D5 C5 R:.5 G5:.5 |';
+  const CT_A3 = CT_A + ' D5 C5:2 |';
+  const CT_B  = 'G5:.5 E5:.5 A5:1.5 G5:.5 | G5:.5 F5:.5 F5:1.5 F5:.5 | F5:.5 D5:.5 G5:1.5 F5:.5 | F5:.5 E5:.5 E5 R:.5 G4:.5 |';
+  const CT_A_CHORDS = 'C C Dm,Dm,G7 G7,C,C';
+  const CT_B_CHORDS = 'C,Dm,Dm G7 G7 G7,C,C';
+  const CT_PASS_CHORDS = [CT_A_CHORDS, CT_A_CHORDS, CT_B_CHORDS, CT_A_CHORDS].join(' ');
+
+  const SN = 'G4:1.5 A4:.5 G4 | E4:3 | G4:1.5 A4:.5 G4 | E4:3 | D5:2 D5 | B4:3 | C5:2 C5 | G4:3 | ' +
+             'A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | A4:2 A4 | C5:1.5 B4:.5 A4 | G4:1.5 A4:.5 G4 | E4:3 | ' +
+             'D5:2 D5 | F5:1.5 D5:.5 B4 | C5:3 | E5:3 | C5:1.5 G4:.5 E4 | G4:1.5 F4:.5 D4 | C4:3 | R:3 |';
+  const SN_CHORDS = 'C C C C G G C C  F F C C F F C C  G G7 C C C G7 C C';
+
+  const SONGS = [
+    { title: 'Jingle Bells', bpm: 184, meter: 4, shift: 7, style: 'march', bells: true,
+      melody: [JB_CH, JB_V, JB_CH].join(' '),
+      chords: [JB_CH_CHORDS, JB_V_CHORDS, JB_CH_CHORDS].join(' ') },
+    { title: 'Deck the Halls', bpm: 132, meter: 4, shift: 2, style: 'march',
+      melody: DH + ' ' + DH, chords: DH_CHORDS + ' ' + DH_CHORDS },
+    { title: 'Joy to the World', bpm: 100, meter: 2, shift: 14, style: 'march',
+      melody: JW + ' ' + JW, chords: JW_CHORDS + ' ' + JW_CHORDS },
+    { title: 'O Christmas Tree', bpm: 104, meter: 3, pickup: .5, shift: 5, style: 'waltz',
+      melody: ['G4:.5', CT_A1, CT_A2, CT_B, CT_A1, CT_A1, CT_A2, CT_B, CT_A3].join(' '),
+      chords: CT_PASS_CHORDS + ' ' + CT_PASS_CHORDS },
+    { title: 'Silent Night', bpm: 80, meter: 3, shift: 10, style: 'arp',
+      melody: SN, chords: SN_CHORDS }
+  ];
+
+  const Music = (() => {
+    const AHEAD = 1.6;   // seconds of notes kept queued, enough to ride out a throttled timer
+    const GAP = 2;       // pause between carols
+    const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    let ctx = null, master = null, wetIn = null, noise = null;
+    let cur = null, timer = 0, raf = 0, wanted = false, index = 0, volume = .55;
+    const cache = new Map(), visQ = [], titleQ = [];
+    const cb = { state() {}, note() {}, title() {} };
+
+    const pcOf = n => (PC[n[0]] + (n[1] === '#' ? 1 : n[1] === 'b' ? -1 : 0) + 12) % 12;
+    const midi = n => { const m = /^([A-G][#b]?)(\d)$/.exec(n); return 12 * (+m[2] + 1) + PC[m[1][0]] + (m[1][1] === '#' ? 1 : m[1][1] === 'b' ? -1 : 0); };
+    const above = (pc, base) => base + (((pc - base) % 12) + 12) % 12;
+    const gainFor = v => Math.pow(clamp(v, 0, 1), 1.5) * .9;
+
+    function chord(sym, shift) {
+      const m = /^([A-G][#b]?)(m?)(7?)$/.exec(sym);
+      const root = (pcOf(m[1]) + shift + 120) % 12;
+      const third = (root + (m[2] ? 3 : 4)) % 12, fifth = (root + 7) % 12;
+      const tones = m[3] ? [third, fifth, (root + 10) % 12] : [root, third, fifth];
+      return { key: sym, minor: !!m[2], bass: above(root, 45), tones: tones.map(p => above(p, 57)) };
+    }
+
+    function compile(i) {
+      if (cache.has(i)) return cache.get(i);
+      const s = SONGS[i], shift = s.shift || 0, ev = [];
+      let t = 0, lo = 127, hi = 0, barSum = -(s.pickup || 0), bar = 1;
+      for (const tok of s.melody.split(/\s+/)) {
+        if (!tok) continue;
+        if (tok === '|') {
+          if (Math.abs(barSum - s.meter) > 1e-6) console.warn('Carol bar length is off:', s.title, 'bar', bar, barSum);
+          barSum = 0; bar++; continue;
+        }
+        const p = tok.split(':'), d = p[1] ? parseFloat(p[1]) : 1;
+        if (p[0] !== 'R') {
+          const m = midi(p[0]) + shift;
+          ev.push({ t, k: 0, m, d });
+          if (m < lo) lo = m;
+          if (m > hi) hi = m;
+        }
+        t += d; barSum += d;
+      }
+      let bt = s.pickup || 0;
+      for (const barStr of s.chords.split(/\s+/)) {
+        if (!barStr) continue;
+        const parts = barStr.split(',').map(c => chord(c, shift));
+        if (s.style === 'arp') {
+          const ch = parts[0], third = ch.minor ? 15 : 16;
+          [0, 7, 12, third, 12, 7].forEach((iv, k) => ev.push({ t: bt + k * s.meter / 6, k: 2, m: ch.bass + iv, v: k ? .055 : .1 }));
+        } else {
+          let prev = null;
+          for (let b = 0; b < s.meter; b++) {
+            const ch = parts[Math.min(parts.length - 1, Math.floor(b * parts.length / s.meter))];
+            const changed = !!prev && ch.key !== prev.key;
+            const strong = b === 0 || (s.meter === 4 && b === 2);
+            if (strong || changed) {
+              let m = ch.bass;
+              if (s.meter === 4 && b === 2 && !changed) m = m + 7 <= 57 ? m + 7 : m - 5;
+              ev.push({ t: bt + b, k: 1, m, v: b === 0 ? .15 : .11 });
+              if (changed && !strong) ch.tones.forEach(m2 => ev.push({ t: bt + b, k: 3, m: m2, v: .04 }));
+            } else {
+              ch.tones.forEach(m2 => ev.push({ t: bt + b, k: 3, m: m2, v: .05 }));
+            }
+            prev = ch;
+          }
+        }
+        if (s.bells) for (let b = 0; b < s.meter; b++) ev.push({ t: bt + b, k: 4, v: b % 2 ? .07 : .12 });
+        bt += s.meter;
+      }
+      ev.sort((a, b) => a.t - b.t);
+      const c = { ev, total: Math.max(t, bt), spb: 60 / s.bpm, lo, hi };
+      cache.set(i, c);
+      return c;
+    }
+
+    function impulse(seconds) {
+      const n = Math.floor(ctx.sampleRate * seconds), buf = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6);
+      }
+      return buf;
+    }
+
+    function init() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { ctx = null; return false; } }
+      master = ctx.createGain();
+      master.gain.value = gainFor(volume);
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .25;
+      master.connect(comp); comp.connect(ctx.destination);
+      const conv = ctx.createConvolver(), wet = ctx.createGain();
+      conv.buffer = impulse(2.2); wet.gain.value = .2;
+      wetIn = ctx.createGain(); wetIn.connect(conv); conv.connect(wet); wet.connect(master);
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const nd = noise.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      ctx.onstatechange = () => cb.state();
+      return true;
+    }
+
+    // One struck tine: a sine that rings out, plus an octave shimmer and a short metallic tick on melody notes.
+    function tine(at, m, vel, ring, bus, bright) {
+      const f = 440 * Math.pow(2, (m - 69) / 12);
+      const partial = (mult, level, attack, tc, life) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f * mult;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(level, at + attack);
+        g.gain.setTargetAtTime(0, at + attack, tc);
+        o.connect(g); g.connect(bus);
+        o.start(at); o.stop(at + life);
+      };
+      partial(1, vel, .008, ring / 4.5, ring + .1);
+      if (bright) {
+        partial(2, vel * .28, .006, ring / 9, ring * .7);
+        partial(5.4, vel * .09, .003, .025, .3);
+      }
+    }
+
+    function jingle(at, vel, bus) {
+      for (let k = 0; k < 2; k++) {
+        const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), t = at + k * .024;
+        src.buffer = noise;
+        bp.type = 'bandpass'; bp.frequency.value = 6200 + k * 1700; bp.Q.value = 2.5;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vel * (k ? .6 : 1), t + .003);
+        g.gain.setTargetAtTime(0, t + .003, .035);
+        src.connect(bp); bp.connect(g); g.connect(bus);
+        src.start(t, Math.random() * 1.5, .3);
+      }
+    }
+
+    function emit(e, at, tr) {
+      if (e.k === 0) {
+        const secs = e.d * tr.c.spb;
+        tine(at, e.m, .22 * clamp(1 - (e.m - 76) * .018, .7, 1.1), clamp(secs * 1.5 + .7, .9, 2.6), tr.bus, true);
+        visQ.push({ at, m: e.m, d: secs, lo: tr.c.lo, hi: tr.c.hi });
+      } else if (e.k === 1) tine(at, e.m, e.v, 1.3, tr.bus, false);
+      else if (e.k === 2) tine(at, e.m, e.v, 1.5, tr.bus, false);
+      else if (e.k === 3) tine(at, e.m, e.v, .8, tr.bus, false);
+      else jingle(at, e.v, tr.bus);
+    }
+
+    function queue(i, at) {
+      const bus = ctx.createGain();
+      bus.connect(master); bus.connect(wetIn);
+      cur = { i, c: compile(i), t0: at, n: 0, bus };
+      index = i;
+      titleQ.push({ at, i });
+    }
+
+    function tick() {
+      if (!ctx || ctx.state !== 'running' || !cur) return;
+      const now = ctx.currentTime, horizon = now + AHEAD;
+      for (let guard = 0; guard < 600; guard++) {
+        const c = cur.c;
+        if (cur.n < c.ev.length) {
+          const e = c.ev[cur.n], at = cur.t0 + e.t * c.spb;
+          if (at > horizon) break;
+          if (at > now - .05) emit(e, Math.max(at, now), cur);
+          cur.n++;
+        } else {
+          const end = cur.t0 + c.total * c.spb + GAP;
+          if (end > horizon) break;
+          queue((cur.i + 1) % SONGS.length, Math.max(end, now + .1));
+        }
+      }
+    }
+
+    function frame() {
+      raf = 0;
+      if (!ctx || !wanted) return;
+      if (ctx.state === 'running') {
+        const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+        while (titleQ.length && titleQ[0].at <= now + .05) cb.title(SONGS[titleQ.shift().i].title);
+        while (visQ.length && visQ[0].at <= now) { const v = visQ.shift(); if (v.at > now - .3) cb.note(v); }
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    async function play() {
+      if (!ctx && !init()) return false;
+      wanted = true;
+      try { await ctx.resume(); } catch (e) { /* the state change handler reports what happened */ }
+      if (!cur) { queue(index, ctx.currentTime + .25); cb.title(SONGS[index].title); }
+      if (!timer) timer = window.setInterval(tick, 150);
+      tick();
+      if (!raf) raf = window.requestAnimationFrame(frame);
+      cb.state();
+      return true;
+    }
+
+    function pause() {
+      wanted = false;
+      if (ctx && ctx.state === 'running') ctx.suspend();
+      cb.state();
+    }
+
+    async function next() {
+      if (!ctx) { index = (index + 1) % SONGS.length; return play(); }
+      if (cur) {
+        const old = cur.bus;
+        old.gain.setTargetAtTime(0, ctx.currentTime, .03);
+        window.setTimeout(() => { try { old.disconnect(); } catch (e) { /* already gone */ } }, 3000);
+      }
+      visQ.length = 0; titleQ.length = 0;
+      const i = (index + 1) % SONGS.length;
+      cur = null; index = i;
+      return play();
+    }
+
+    function setVolume(v) {
+      volume = clamp(v, 0, 1);
+      if (master) master.gain.setTargetAtTime(gainFor(volume), ctx.currentTime, .05);
+    }
+
+    function hidden(isHidden) {
+      if (!ctx) return;
+      if (isHidden) { if (ctx.state === 'running') ctx.suspend(); }
+      else if (wanted) { ctx.resume().then(() => { tick(); if (!raf) raf = window.requestAnimationFrame(frame); }, () => {}); }
+    }
+
+    return {
+      play, pause, next, setVolume, hidden,
+      get playing() { return !!ctx && wanted && ctx.state === 'running'; },
+      get wanted() { return wanted; },
+      on(name, fn) { cb[name] = fn; }
+    };
+  })();
+
+  /* ===================== Fairy lights ===================== */
+  const lights = $('#lights');
+  let bulbs = [];
+  function buildLights() {
+    const n = clamp(Math.round(lights.clientWidth / 62), 6, 30);
+    if (n === bulbs.length) return;
+    lights.textContent = '';
+    bulbs = [];
+    for (let i = 0; i < n; i++) {
+      const swag = document.createElement('span'), bulb = document.createElement('i');
+      swag.className = 'swag'; bulb.className = 'bulb b' + (i % 4);
+      swag.appendChild(bulb); lights.appendChild(swag); bulbs.push(bulb);
+    }
+  }
+  function light(bulb, ms) {
+    bulb.classList.add('lit');
+    window.clearTimeout(bulb._off);
+    bulb._off = window.setTimeout(() => bulb.classList.remove('lit'), ms);
+  }
+  // Each melody note lights the bulb that matches its pitch, mirrored from both ends of the string.
+  Music.on('note', v => {
+    if (!bulbs.length || reduce.matches) return;
+    const last = bulbs.length - 1;
+    const i = clamp(Math.round((v.m - v.lo) / Math.max(1, v.hi - v.lo) * last), 0, last);
+    const ms = clamp(v.d * 700, 130, 520);
+    light(bulbs[i], ms);
+    if (last - i !== i) light(bulbs[last - i], ms);
+  });
+
+  /* ===================== Snow ===================== */
+  (() => {
+    const canvas = $('#snow'), g = canvas.getContext('2d');
+    if (!g) return;
+    let W = 0, H = 0, flakes = [], raf = 0, last = 0;
+    const flake = fresh => ({
+      x: Math.random() * W, y: fresh ? -8 : Math.random() * H, r: .8 + Math.random() * 2.3,
+      v: 14 + Math.random() * 34, a: Math.random() * 6.28, s: .3 + Math.random() * .9, o: .3 + Math.random() * .55
+    });
+    function size() {
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
+      g.setTransform(d, 0, 0, d, 0, 0);
+      const n = Math.round(clamp(W * H / 17000, 22, 85));
+      flakes = Array.from({ length: n }, () => flake(false));
+    }
+    function draw(t) {
+      const dt = Math.min(.05, (t - last) / 1000 || 0);
+      last = t;
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = '#fff';
+      for (const f of flakes) {
+        f.y += f.v * dt; f.a += f.s * dt; f.x += Math.sin(f.a) * 12 * dt;
+        if (f.y > H + 8) Object.assign(f, flake(true));
+        g.globalAlpha = f.o;
+        g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill();
+      }
+      raf = window.requestAnimationFrame(draw);
+    }
+    function run() {
+      window.cancelAnimationFrame(raf); raf = 0;
+      if (reduce.matches || document.hidden) { g.clearRect(0, 0, W, H); return; }
+      last = 0; raf = window.requestAnimationFrame(draw);
+    }
+    let resizeT = 0;
+    window.addEventListener('resize', () => { window.clearTimeout(resizeT); resizeT = window.setTimeout(() => { size(); buildLights(); }, 150); });
+    document.addEventListener('visibilitychange', run);
+    if (reduce.addEventListener) reduce.addEventListener('change', run);
+    size(); run();
+  })();
+
+  /* ===================== Player ===================== */
+  const player = $('#player'), plToggle = $('#pl-toggle'), plLabel = $('#pl-label'), plVol = $('#pl-volume');
+  let started = false, nowTitle = '', noAudio = false;
+  function paintPlayer() {
+    const on = Music.playing;
+    player.classList.toggle('is-playing', on);
+    plToggle.setAttribute('aria-label', on ? 'Pause the carols' : 'Play the carols');
+    const label = noAudio ? 'Carols can’t play in this browser' : on ? nowTitle : started ? 'Carols paused' : 'Play the carols';
+    if (plLabel.textContent !== label) plLabel.textContent = label;
+    lights.classList.toggle('glow', !on);
+  }
+  Music.on('state', paintPlayer);
+  Music.on('title', t => { nowTitle = t; paintPlayer(); });
+  function startMusic(fn) {
+    started = true;
+    (fn || Music.play)().then(ok => { if (!ok) noAudio = true; paintPlayer(); });
+  }
+  plToggle.addEventListener('click', () => { if (Music.playing) Music.pause(); else startMusic(); });
+  $('#pl-next').addEventListener('click', () => startMusic(Music.next));
+  const savedVol = parseFloat(store.get('santa-volume'));
+  if (isFinite(savedVol)) { plVol.value = String(clamp(Math.round(savedVol * 100), 0, 100)); }
+  Music.setVolume(plVol.value / 100);
+  plVol.addEventListener('input', () => { Music.setVolume(plVol.value / 100); store.set('santa-volume', String(plVol.value / 100)); });
+  document.addEventListener('visibilitychange', () => { Music.hidden(document.hidden); paintPlayer(); });
+
+  /* ===================== Gate ===================== */
+  const gate = $('#gate'), page = $('#page');
+  function openGate() {
+    if (gate.classList.contains('opening')) return;
+    gate.classList.add('opening');
+    const quick = reduce.matches;
+    window.setTimeout(() => {
+      gate.classList.add('gone');
+      window.setTimeout(() => {
+        document.body.classList.remove('gated');
+        page.removeAttribute('inert');
+        buildLights();
+        page.classList.add('revealed');
+        player.hidden = false;
+      }, quick ? 0 : 280);
+      window.setTimeout(() => { gate.hidden = true; $('#top').focus({ preventScroll: true }); }, quick ? 0 : 560);
+    }, quick ? 0 : 1300);
+  }
+  $('#open-music').addEventListener('click', () => { startMusic(); openGate(); });
+  $('#open-quiet').addEventListener('click', openGate);
+
+  /* ===================== The mailroom (kept in the Google Sheet behind this page) ===================== */
+  const LIMIT = { name: 60, wish: 120, note: 200 };
+  const S = { loaded: false, failed: false, plan: {}, closed: false, count: 0, letters: [], mine: null, editing: false, sending: false, filter: '', last: '' };
+  const letter = $('#letter'), sendBtn = $('#send'), editBtn = $('#edit'), cancelBtn = $('#cancel-edit');
+  const letterNote = $('#letter-note'), formMsg = $('#form-msg'), sig = $('#sig');
+  const postedStamp = $('#posted-stamp'), postedDate = $('#posted-date');
+  const F = { name: $('#f-name'), w1: $('#f-w1'), w2: $('#f-w2'), w3: $('#f-w3'), note: $('#f-note') };
+  const E = { name: $('#e-name'), w1: $('#e-w1'), w2: $('#e-w2'), w3: $('#e-w3'), note: $('#e-note') };
+  const V = {};
+  letter.querySelectorAll('.val').forEach(el => { V[el.dataset.for] = el; });
+  let mode = 'compose', dirty = false;
+
+  const text = (v, max) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  function parseDay(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === 'string' ? s : '');
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const fmtDay = d => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtShort = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  let toastT = 0;
+  const toastEl = $('#toast');
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastT);
+    toastT = window.setTimeout(() => toastEl.classList.remove('show'), 4200);
+  }
+
+  // Letters are saved by the organiser's Google web app. Its link is set in config.js, next to this file.
+  const API = (() => {
+    const url = typeof window.MAILROOM_URL === 'string' ? window.MAILROOM_URL.trim() : '';
+    return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(url) ? url : '';
+  })();
+  async function call(action, extra) {
+    if (!API) throw new Error('not connected');
+    const stop = new AbortController(), timer = window.setTimeout(() => stop.abort(), 25000);
+    try {
+      // A plain-text body keeps this a simple request. Apps Script cannot answer the preflight a JSON content type would trigger.
+      const res = await fetch(API, {
+        method: 'POST', redirect: 'follow', signal: stop.signal,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action, id: letterId }, extra))
+      });
+      if (!res.ok) throw new Error('http ' + res.status);
+      const out = await res.json();
+      if (!out || out.ok !== true) throw new Error('SANTA:' + ((out && out.error) || ''));
+      return out;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+  // A private ID kept in this browser, so the same person can come back and edit their letter.
+  const letterId = (() => {
+    const saved = store.get('santa-letter-id');
+    if (/^[a-f0-9]{32}$/.test(saved || '')) return saved;
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    const id = Array.from(bytes, b => ('0' + b.toString(16)).slice(-2)).join('');
+    store.set('santa-letter-id', id);
+    return id;
+  })();
+  const friendly = err => {
+    const m = /SANTA:(.*)$/.exec((err && err.message) || '');
+    return m && m[1].trim() ? m[1].trim() : 'The mailroom can’t be reached right now. Check your connection, then try again.';
+  };
+
+  /* ----- the plan ----- */
+  function paintPlan() {
+    const set = (id, t) => { $(id).textContent = t; };
+    if (!S.loaded) {
+      if (!API || S.failed) {
+        set('#plan-budget', 'Secret Santa');
+        set('#plan-budget-note', 'The plan is in your invitation email');
+        set('#plan-when', 'See your invitation'); set('#plan-where', 'See your invitation');
+      }
+      return;
+    }
+    const p = S.plan, day = parseDay(p.date), close = parseDay(p.deadline);
+    const money = p.minBudget ? '₹' + new Intl.NumberFormat('en-IN').format(p.minBudget) : '';
+    set('#plan-budget', money ? money + '+' : 'Budget');
+    set('#plan-budget-note', money ? 'minimum gift budget, with no upper limit' : 'to be announced');
+    set('#plan-when', day ? fmtDay(day) : p.dateText || 'Date coming soon');
+    let sub = '';
+    if (day) {
+      const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.round((day - today) / 864e5);
+      sub = days > 1 ? 'in ' + days + ' days' : days === 1 ? 'tomorrow' : days === 0 ? 'today' : '';
+    }
+    set('#plan-when-sub', day || p.dateText ? [p.time, sub].filter(Boolean).join(', ') : '');
+    set('#plan-where', p.venue || 'Venue coming soon');
+    $('#plan-close-row').hidden = !close;
+    if (close) set('#plan-close', fmtDay(close));
+    const rule = $('#rule-budget');
+    rule.hidden = !money;
+    if (money) rule.textContent = 'Gifts start at ' + money + '. There’s no upper limit, so get creative.';
+  }
+
+  /* ----- the letter ----- */
+  function readForm() {
+    return {
+      name: text(F.name.value, LIMIT.name),
+      wishes: [F.w1.value, F.w2.value, F.w3.value].map(w => text(w, LIMIT.wish)),
+      note: text(F.note.value, LIMIT.note)
+    };
+  }
+  const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|in|co|net|org|io|ly|me|app|shop|store)\b)/i;
+  const VOUCHER = /\b(vouchers?|coupons?|gift\s*-?\s*cards?|e-?gifts?|promo\s*codes?)\b/i;
+  function check(v) {
+    const errs = {};
+    if (v.name.length < 2) errs.name = 'Add your name so your Santa knows whose letter this is.';
+    if (!v.wishes[0]) errs.w1 = 'Add at least one wish. Your Santa needs something to go on.';
+    const fields = { name: v.name, w1: v.wishes[0], w2: v.wishes[1], w3: v.wishes[2], note: v.note };
+    for (const k in fields) {
+      if (errs[k] || !fields[k]) continue;
+      if (LINK.test(fields[k])) errs[k] = 'Leave out links. Describe the gift in a few words instead.';
+      else if (k !== 'name' && VOUCHER.test(fields[k])) errs[k] = 'Vouchers, coupons and gift cards are off the list. Ask for a thing instead.';
+    }
+    return errs;
+  }
+  function showErrors(errs) {
+    let first = null;
+    for (const k in F) {
+      const msg = errs[k] || '';
+      E[k].textContent = msg; E[k].hidden = !msg;
+      if (msg) { F[k].setAttribute('aria-invalid', 'true'); first = first || F[k]; }
+      else F[k].removeAttribute('aria-invalid');
+    }
+    return first;
+  }
+  function paintSig() { sig.textContent = text(F.name.value, LIMIT.name); }
+  function fill(w) {
+    F.name.value = w.name; F.w1.value = w.wishes[0] || ''; F.w2.value = w.wishes[1] || ''; F.w3.value = w.wishes[2] || ''; F.note.value = w.note || '';
+    for (const k in F) V[k].textContent = F[k].value;
+    F.w2.closest('li').hidden = !F.w2.value;
+    F.w3.closest('li').hidden = !F.w3.value;
+    $('#ps-line').hidden = !F.note.value;
+    postedDate.textContent = w.updated ? fmtShort(new Date(w.updated)) : 'North Pole mailroom';
+    paintSig();
+  }
+  function setMode(m, thunk) {
+    mode = m;
+    const posted = m === 'posted';
+    letter.classList.toggle('is-posted', posted);
+    postedStamp.hidden = !posted;
+    postedStamp.classList.toggle('thunk', !!thunk && posted);
+    if (!posted) { F.w2.closest('li').hidden = false; F.w3.closest('li').hidden = false; $('#ps-line').hidden = false; }
+    paintLetter();
+  }
+  function blockReason() {
+    if (!API) return 'The mailroom isn’t connected yet, so letters can’t be saved. If you’re the organiser, add your Google web app link to config.js.';
+    if (S.failed) return 'The mailroom can’t be reached right now. Reload the page to try again.';
+    if (S.closed) {
+      const d = parseDay(S.plan.deadline);
+      return 'The mailroom stopped taking letters' + (d ? ' on ' + fmtDay(d) : '') + '. Ask the organiser if you need a change.';
+    }
+    return '';
+  }
+  function paintLetter() {
+    const posted = mode === 'posted', block = blockReason();
+    sendBtn.hidden = posted;
+    sendBtn.disabled = !!block || S.sending;
+    sendBtn.textContent = S.sending ? 'Sending…' : 'Seal and send';
+    editBtn.hidden = !posted || !!block;
+    cancelBtn.hidden = posted || !S.editing;
+    const close = parseDay(S.plan.deadline);
+    letterNote.textContent = posted
+      ? 'Your letter is with the mailroom' + (block ? '.' : '. You can edit it from this browser' + (close ? ' until ' + fmtDay(close) : '') + '.')
+      : S.loaded && !S.plan.wall ? 'Only the organiser will see your letter.'
+      : 'Everyone who has this link can read your name and wishes in the mailroom below.';
+    if (block) { formMsg.textContent = block; formMsg.hidden = false; }
+    else if (!formMsg.dataset.sticky) formMsg.hidden = true;
+  }
+  letter.addEventListener('input', e => {
+    dirty = true;
+    const k = Object.keys(F).find(key => F[key] === e.target);
+    if (k && !E[k].hidden) { E[k].hidden = true; F[k].removeAttribute('aria-invalid'); }
+    if (formMsg.dataset.sticky) { delete formMsg.dataset.sticky; formMsg.hidden = true; paintLetter(); }
+    if (e.target === F.name) paintSig();
+  });
+  letter.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (S.sending || mode === 'posted') return;
+    const v = readForm(), first = showErrors(check(v));
+    if (first) { first.focus(); return; }
+    if (blockReason()) { paintLetter(); return; }
+    S.sending = true; paintLetter();
+    try {
+      const state = await call('save', { letter: { name: v.name, wishes: v.wishes.filter(Boolean), note: v.note } });
+      S.sending = false; S.editing = false; dirty = false;
+      S.last = JSON.stringify(state);
+      apply(state, true);
+      toast('Sealed and sent. Your letter is in the mailroom.');
+    } catch (err) {
+      S.sending = false;
+      formMsg.textContent = friendly(err);
+      formMsg.dataset.sticky = '1'; formMsg.hidden = false;
+      paintLetter();
+    }
+  });
+  editBtn.addEventListener('click', () => { S.editing = true; dirty = false; setMode('compose'); F.name.focus(); });
+  cancelBtn.addEventListener('click', () => {
+    S.editing = false; dirty = false; showErrors({});
+    if (S.mine) { fill(S.mine); setMode('posted'); } else setMode('compose');
+  });
+  $('#to-letter').addEventListener('click', () => {
+    $('#write').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+    if (mode === 'compose') window.setTimeout(() => F.name.focus({ preventScroll: true }), reduce.matches ? 0 : 600);
+  });
+
+  /* ----- the wall ----- */
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+  function tilt(seed) {
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return ((h % 9) - 4) * .45;
+  }
+  const make = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  function tagFor(w) {
+    const li = make('li', 'tag-wrap'), card = make('article', 'tag');
+    li.style.setProperty('--tilt', tilt(w.name) + 'deg');
+    if (w.mine) card.appendChild(make('p', 'tag-mine', 'Your letter'));
+    card.appendChild(make('h3', 'tag-name', w.name));
+    const ol = make('ol', 'tag-wishes');
+    w.wishes.forEach(x => ol.appendChild(make('li', '', x)));
+    card.appendChild(ol);
+    if (w.note) {
+      const ps = make('p', 'tag-note');
+      ps.appendChild(make('b', '', 'P.S. '));
+      ps.appendChild(document.createTextNode(w.note));
+      card.appendChild(ps);
+    }
+    li.appendChild(card);
+    return li;
+  }
+  function paintWall() {
+    const list = $('#tags'), note = $('#wall-note'), count = $('#count');
+    const all = S.letters.slice().sort((a, b) => a.mine ? -1 : b.mine ? 1 : byName(a, b));
+    const q = S.filter.trim().toLowerCase();
+    const shown = q ? all.filter(w => w.name.toLowerCase().includes(q)) : all;
+    const hiddenWall = S.loaded && !S.plan.wall;
+    list.textContent = '';
+    shown.forEach(w => list.appendChild(tagFor(w)));
+    $('#search-wrap').hidden = all.length < 8 && !q;
+    $('#mail-sub').textContent = hiddenWall ? 'Letters go straight to the organiser.'
+      : 'Every letter sent so far. Once you know who you’re buying for, look up their wishes here.';
+    count.textContent = S.count ? S.count + (S.count === 1 ? ' letter in the bag' : ' letters in the bag') : '';
+    let msg = '';
+    if (!API) msg = 'The mailroom isn’t connected yet.';
+    else if (S.failed) msg = 'The mailroom can’t be reached right now. Reload the page to try again.';
+    else if (!S.loaded) msg = 'Fetching the mailbag…';
+    else if (!S.count) msg = 'No letters yet. Yours could be the first one in the bag.';
+    else if (hiddenWall) msg = 'The organiser is keeping everyone’s wishes under wraps, so only your own letter shows here.';
+    else if (!shown.length) msg = 'No letter from anyone called “' + S.filter.trim() + '” yet.';
+    note.textContent = msg; note.hidden = !msg;
+  }
+  $('#search').addEventListener('input', e => { S.filter = e.target.value; paintWall(); });
+
+  /* ----- keep in step with the spreadsheet ----- */
+  function apply(state, thunk) {
+    state = state && typeof state === 'object' ? state : {};
+    const p = state.plan && typeof state.plan === 'object' ? state.plan : {};
+    S.plan = {
+      date: parseDay(p.date) ? p.date : '', dateText: text(p.dateText, 60), time: text(p.time, 30), venue: text(p.venue, 80),
+      minBudget: typeof p.minBudget === 'number' && p.minBudget > 0 ? Math.round(p.minBudget) : 0,
+      deadline: parseDay(p.deadline) ? p.deadline : '', wall: p.wall !== false
+    };
+    S.closed = !!state.closed;
+    S.letters = (Array.isArray(state.letters) ? state.letters : []).map(x => {
+      const name = text(x && x.name, LIMIT.name);
+      const wishes = Array.isArray(x && x.wishes) ? x.wishes.map(w => text(w, LIMIT.wish)).filter(Boolean).slice(0, 3) : [];
+      if (!name || !wishes.length) return null;
+      return { name, wishes, note: text(x.note, LIMIT.note), updated: typeof x.updated === 'number' ? x.updated : 0, mine: x.mine === true };
+    }).filter(Boolean);
+    S.count = Math.max(typeof state.count === 'number' ? state.count : 0, S.letters.length);
+    S.loaded = true; S.failed = false;
+    const had = S.mine;
+    S.mine = S.letters.find(l => l.mine) || null;
+    paintPlan();
+    if (S.mine && !S.editing && !S.sending && (mode === 'posted' || !dirty)) { fill(S.mine); setMode('posted', thunk); }
+    else if (!S.mine && had && mode === 'posted') { S.editing = false; setMode('compose'); }
+    else paintLetter();
+    paintWall();
+  }
+  async function refresh() {
+    if (!API) { paintPlan(); paintLetter(); paintWall(); return; }
+    try {
+      const state = await call('state'), print = JSON.stringify(state);
+      if (print === S.last) return;
+      S.last = print;
+      apply(state);
+    } catch (err) {
+      if (!S.loaded) { S.failed = true; paintPlan(); paintLetter(); paintWall(); }
+    }
+  }
+  refresh();
+  // Check for new letters once a minute for the first twenty minutes, then only when the tab is opened again.
+  let checks = 0;
+  window.setInterval(() => { if (API && !document.hidden && !S.sending && checks++ < 20) refresh(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (API && !document.hidden && !S.sending) refresh(); });
+
+  paintPlayer();
+})();
+</script>
+</body>
+</html>
+
