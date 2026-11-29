@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Secret Santa 2026</title>
+<script>
+/* ============================ SECRET SANTA SETTINGS ============================
+   Everything the page needs is in this one file. To change something,
+   edit only the text between the quotes and keep the quotes and commas. */
+window.SANTA_SETTINGS = {
+  partyDate: '2026-12-18',           // year-month-day
+  partyTime: '3:00 PM',
+  venue: 'ITPP A2 zone',
+  minimumBudget: 1500,               // in rupees, numbers only
+  lastDayForLetters: '2026-12-11',   // year-month-day
+  formLink: '',                      // the Microsoft Forms pre-filled link
+  wishListLink: ''                   // optional: view-only link to the responses Excel
+};
+</script>
 <meta name="description" content="Write your Secret Santa letter and see everyone’s wishes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap">
 <style>
@@ -92,6 +106,7 @@ button,input,textarea{font:inherit}
 .btn-berry:active{box-shadow:0 1px 0 var(--berry-deep)}
 .btn-link{min-height:0;padding:.5rem .25rem;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:.25em}
 .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+a.btn{text-decoration:none}
 
 /* ---------- Gate: the sealed envelope ---------- */
 .gate{position:fixed;inset:0;z-index:60;display:flex;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));text-align:center;overflow:auto;transition:opacity .5s ease}
@@ -225,33 +240,9 @@ button,input,textarea{font:inherit}
 .rules ul{display:grid;gap:.65rem;margin:0;padding-left:1.1rem;font-size:.98rem;line-height:1.45}
 .rules li::marker{color:var(--berry)}
 
-/* ---------- The mailroom ---------- */
-.mail-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem}
-.mail-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}
-.count{margin:0;font-weight:700}
-.search input{width:13rem;max-width:100%;padding:.6rem 1rem;border:0;border-radius:99rem;background:var(--paper);color:var(--ink);font:500 1rem/1.3 var(--font-ui);color-scheme:light}
-.wall-note{max-width:32ch;margin:.4rem 0 0;font:400 clamp(1.3rem,1.1rem + 1vw,1.7rem)/1.35 var(--font-hand)}
-.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));align-items:start;gap:2.8rem 1.7rem;margin:0;padding:1.6rem 0 0;list-style:none}
-.tags:empty{display:none}
-.tag-wrap{position:relative;rotate:var(--tilt,0deg);filter:drop-shadow(0 .8rem .9rem var(--shadow))}
-.tag-wrap::before,.tag-wrap::after{content:"";position:absolute;z-index:2;left:50%;top:-1.25rem;width:1rem;height:2.6rem;translate:-50% 0;border-radius:50%;pointer-events:none}
-.tag-wrap::before{border:.19rem solid #FFF4E3}
-.tag-wrap::after{border:.19rem dashed var(--berry)}
-.tag{--focus:var(--pen);position:relative;padding:2.7rem 1.15rem 1.2rem;background:repeating-linear-gradient(92deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px),var(--kraft);color:var(--kraft-ink);clip-path:polygon(1.5rem 0,calc(100% - 1.5rem) 0,100% 1.5rem,100% 100%,0 100%,0 1.5rem)}
-.tag::before{content:"";position:absolute;left:50%;top:.75rem;width:1rem;height:1rem;translate:-50% 0;border-radius:50%;background:var(--wrap-deep);box-shadow:0 0 0 .22rem var(--kraft-edge)}
-.tag-mine{display:inline-block;margin:0 0 .5rem;padding:.12rem .55rem;border-radius:.2rem;background:var(--berry);color:#FFF4E3;font:700 .76rem/1.5 var(--font-ui)}
-.tag-name{margin:0 0 .5rem;font:400 1.35rem/1.15 var(--font-display);overflow-wrap:anywhere}
-.tag-wishes{margin:0;padding-left:1.3em;font:400 1.15rem/1.4 var(--font-hand);overflow-wrap:anywhere}
-.tag-wishes li{margin-bottom:.15rem}
-.tag-wishes li::marker{font-weight:700}
-.tag-note{margin:.6rem 0 0;padding-top:.55rem;border-top:2px dotted rgba(51,36,26,.35);font:400 1.02rem/1.4 var(--font-hand);overflow-wrap:anywhere}
-.tag-note b{font-weight:700}
-.tag-admin{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;margin-top:.7rem;font:600 .85rem/1.3 var(--font-ui)}
-.mini{padding:.3rem .2rem;border:0;background:transparent;color:inherit;font:600 .85rem/1.2 var(--font-ui);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.mini.danger{padding:.35rem .7rem;border-radius:.4rem;background:var(--berry);color:#FFF4E3;font-weight:700;text-decoration:none}
-
 .foot{max-width:72rem;margin:0 auto;padding:0 var(--gutter) 7rem;font-size:.92rem;color:var(--on-wrap-soft)}
 .foot p{margin:0;max-width:60ch}
+.foot .version{margin-top:.5rem;opacity:.75}
 
 /* ---------- Carol player and toast ---------- */
 .player{position:fixed;right:0;bottom:0;z-index:40;padding:0 1rem calc(1rem + env(safe-area-inset-bottom,0px)) 1rem;pointer-events:none}
@@ -397,7 +388,7 @@ button,input,textarea{font:inherit}
     <section class="write" id="write" aria-labelledby="write-h">
       <div class="section-head">
         <h2 id="write-h">Your letter to Santa</h2>
-        <p>It takes about a minute, and you can change it later.</p>
+        <p>It takes about a minute.</p>
       </div>
       <div class="write-grid">
         <form class="letter" id="letter" novalidate>
@@ -445,16 +436,17 @@ button,input,textarea{font:inherit}
 
           <div class="sign-row">
             <p class="sign">Yours hopefully,<br><span class="sig" id="sig" aria-hidden="true"></span></p>
-            <div class="posted-stamp" id="posted-stamp" hidden aria-hidden="true"><b>Posted</b><span id="posted-date">North Pole mailroom</span></div>
+            <div class="posted-stamp" id="posted-stamp" hidden aria-hidden="true"><b>Sealed</b><span>North Pole mailroom</span></div>
           </div>
 
           <div class="actions">
             <div class="actions-row">
               <button class="btn btn-berry" id="send" type="submit">Seal and send</button>
-              <button class="btn btn-berry" id="edit" type="button" hidden>Edit my letter</button>
-              <button class="btn btn-link" id="cancel-edit" type="button" hidden>Keep it as it was</button>
+              <a class="btn btn-berry" id="reopen" target="_blank" rel="noopener" hidden>Open the form again</a>
+              <button class="btn btn-link" id="edit" type="button" hidden>Edit my letter</button>
+              <button class="btn btn-link" id="copy" type="button" hidden>Copy my letter</button>
             </div>
-            <p class="fine" id="letter-note">Everyone who has this link can read your name and wishes in the mailroom below.</p>
+            <p class="fine" id="letter-note">This opens a short Microsoft form with your letter filled in. Press Submit there to post it.</p>
             <p class="form-msg" id="form-msg" role="alert" hidden></p>
           </div>
         </form>
@@ -471,25 +463,18 @@ button,input,textarea{font:inherit}
       </div>
     </section>
 
-    <section class="mailroom" id="mailroom" aria-labelledby="mail-h">
-      <div class="section-head mail-head">
-        <div>
-          <h2 id="mail-h">The mailroom</h2>
-          <p id="mail-sub">Every letter sent so far. Once you know who you’re buying for, look up their wishes here.</p>
-        </div>
-        <div class="mail-tools">
-          <p class="count" id="count" aria-live="polite"></p>
-          <label class="search" id="search-wrap" hidden><span class="sr-only">Find a name</span><input id="search" type="search" placeholder="Find a name" autocomplete="off"></label>
-        </div>
+    <section class="mailroom" id="mailroom" aria-labelledby="mail-h" hidden>
+      <div class="section-head">
+        <h2 id="mail-h">The mailroom</h2>
+        <p>Once you know who you’re buying for, look up their wishes in the shared list.</p>
       </div>
-      <p class="wall-note" id="wall-note">Fetching the mailbag…</p>
-      <ul class="tags" id="tags"></ul>
+      <a class="btn btn-paper" id="wish-list" target="_blank" rel="noopener">Open the wish list</a>
     </section>
-
   </main>
 
   <footer class="foot">
-    <p>The carols are traditional tunes, played by a little music box that lives in this page. Letters are saved in the organiser’s spreadsheet.</p>
+    <p>The carols are traditional tunes, played by a little music box that lives in this page. Letters are collected with Microsoft Forms.</p>
+    <p class="version">Page version 5</p>
   </footer>
 </div>
 
@@ -508,7 +493,6 @@ button,input,textarea{font:inherit}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
 <script>
 (() => {
   'use strict';
@@ -925,27 +909,31 @@ button,input,textarea{font:inherit}
   $('#open-music').addEventListener('click', () => { startMusic(); openGate(); });
   $('#open-quiet').addEventListener('click', openGate);
 
-  /* ===================== The mailroom (kept in the Google Sheet behind this page) ===================== */
+  /* ===================== The letter, handed to Microsoft Forms ===================== */
+  const CFG = { partyDate: '2026-12-18', partyTime: '3:00 PM', venue: 'ITPP A2 zone', minimumBudget: 1500, lastDayForLetters: '2026-12-11', formLink: '', wishListLink: '' };
+  (() => {
+    const set = window.SANTA_SETTINGS && typeof window.SANTA_SETTINGS === 'object' ? window.SANTA_SETTINGS : {};
+    for (const k in CFG) if (set[k] != null && String(set[k]).trim() !== '') CFG[k] = set[k];
+  })();
   const LIMIT = { name: 60, wish: 120, note: 200 };
-  const S = { loaded: false, failed: false, plan: {}, closed: false, count: 0, letters: [], mine: null, editing: false, sending: false, filter: '', last: '' };
-  const letter = $('#letter'), sendBtn = $('#send'), editBtn = $('#edit'), cancelBtn = $('#cancel-edit');
-  const letterNote = $('#letter-note'), formMsg = $('#form-msg'), sig = $('#sig');
-  const postedStamp = $('#posted-stamp'), postedDate = $('#posted-date');
+  // The sample answers the organiser types when creating the pre-filled link. The page swaps each one for the real answer.
+  const TOKEN = { name: 'SANTA_NAME', w1: 'SANTA_WISH1', w2: 'SANTA_WISH2', w3: 'SANTA_WISH3', note: 'SANTA_PS' };
+  const letter = $('#letter'), sendBtn = $('#send'), reopen = $('#reopen'), editBtn = $('#edit'), copyBtn = $('#copy');
+  const letterNote = $('#letter-note'), formMsg = $('#form-msg'), sig = $('#sig'), sealedStamp = $('#posted-stamp');
   const F = { name: $('#f-name'), w1: $('#f-w1'), w2: $('#f-w2'), w3: $('#f-w3'), note: $('#f-note') };
   const E = { name: $('#e-name'), w1: $('#e-w1'), w2: $('#e-w2'), w3: $('#e-w3'), note: $('#e-note') };
   const V = {};
   letter.querySelectorAll('.val').forEach(el => { V[el.dataset.for] = el; });
-  let mode = 'compose', dirty = false;
+  let mode = 'compose', blocked = false, last = null;
 
-  const text = (v, max) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  const text = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
   function parseDay(s) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === 'string' ? s : '');
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof s === 'string' ? s.trim() : '');
     if (!m) return null;
     const d = new Date(+m[1], +m[2] - 1, +m[3]);
     return isNaN(d.getTime()) ? null : d;
   }
   const fmtDay = d => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-  const fmtShort = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
   let toastT = 0;
   const toastEl = $('#toast');
@@ -956,74 +944,47 @@ button,input,textarea{font:inherit}
     toastT = window.setTimeout(() => toastEl.classList.remove('show'), 4200);
   }
 
-  // Letters are saved by the organiser's Google web app. Its link is set in config.js, next to this file.
-  const API = (() => {
-    const url = typeof window.MAILROOM_URL === 'string' ? window.MAILROOM_URL.trim() : '';
-    return /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(url) ? url : '';
-  })();
-  async function call(action, extra) {
-    if (!API) throw new Error('not connected');
-    const stop = new AbortController(), timer = window.setTimeout(() => stop.abort(), 25000);
-    try {
-      // A plain-text body keeps this a simple request. Apps Script cannot answer the preflight a JSON content type would trigger.
-      const res = await fetch(API, {
-        method: 'POST', redirect: 'follow', signal: stop.signal,
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action: action, id: letterId }, extra))
-      });
-      if (!res.ok) throw new Error('http ' + res.status);
-      const out = await res.json();
-      if (!out || out.ok !== true) throw new Error('SANTA:' + ((out && out.error) || ''));
-      return out;
-    } finally {
-      window.clearTimeout(timer);
-    }
-  }
-  // A private ID kept in this browser, so the same person can come back and edit their letter.
-  const letterId = (() => {
-    const saved = store.get('santa-letter-id');
-    if (/^[a-f0-9]{32}$/.test(saved || '')) return saved;
-    const bytes = new Uint8Array(16);
-    window.crypto.getRandomValues(bytes);
-    const id = Array.from(bytes, b => ('0' + b.toString(16)).slice(-2)).join('');
-    store.set('santa-letter-id', id);
-    return id;
-  })();
-  const friendly = err => {
-    const m = /SANTA:(.*)$/.exec((err && err.message) || '');
-    return m && m[1].trim() ? m[1].trim() : 'The mailroom can’t be reached right now. Check your connection, then try again.';
+  /* ----- settings ----- */
+  const plan = {
+    date: parseDay(CFG.partyDate), time: text(CFG.partyTime, 30), venue: text(CFG.venue, 80),
+    minBudget: Number(CFG.minimumBudget) > 0 ? Math.round(Number(CFG.minimumBudget)) : 0,
+    deadline: parseDay(CFG.lastDayForLetters)
   };
+  const form = (() => {
+    const raw = typeof CFG.formLink === 'string' ? CFG.formLink.trim() : '';
+    if (!raw) return { state: 'missing' };
+    let url = null;
+    try { url = new URL(raw); } catch (e) { url = null; }
+    if (!url || url.protocol !== 'https:' || !/(^|\.)(microsoft\.com|office\.com|office365\.us|microsoft)$/i.test(url.hostname)) return { state: 'wrong' };
+    return { state: 'ready', raw: raw, prefill: raw.includes(TOKEN.name) && raw.includes(TOKEN.w1) };
+  })();
+  const wishList = (() => {
+    const raw = typeof CFG.wishListLink === 'string' ? CFG.wishListLink.trim() : '';
+    try { return raw && new URL(raw).protocol === 'https:' ? raw : ''; } catch (e) { return ''; }
+  })();
+  const closedOn = plan.deadline && Date.now() >= new Date(plan.deadline.getFullYear(), plan.deadline.getMonth(), plan.deadline.getDate() + 1).getTime() ? plan.deadline : null;
 
-  /* ----- the plan ----- */
-  function paintPlan() {
+  (function paintPlan() {
     const set = (id, t) => { $(id).textContent = t; };
-    if (!S.loaded) {
-      if (!API || S.failed) {
-        set('#plan-budget', 'Secret Santa');
-        set('#plan-budget-note', 'The plan is in your invitation email');
-        set('#plan-when', 'See your invitation'); set('#plan-where', 'See your invitation');
-      }
-      return;
-    }
-    const p = S.plan, day = parseDay(p.date), close = parseDay(p.deadline);
-    const money = p.minBudget ? '₹' + new Intl.NumberFormat('en-IN').format(p.minBudget) : '';
+    const money = plan.minBudget ? '₹' + new Intl.NumberFormat('en-IN').format(plan.minBudget) : '';
     set('#plan-budget', money ? money + '+' : 'Budget');
     set('#plan-budget-note', money ? 'minimum gift budget, with no upper limit' : 'to be announced');
-    set('#plan-when', day ? fmtDay(day) : p.dateText || 'December 18, 2026');
+    set('#plan-when', plan.date ? fmtDay(plan.date) : 'Date coming soon');
     let sub = '';
-    if (day) {
+    if (plan.date) {
       const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const days = Math.round((day - today) / 864e5);
+      const days = Math.round((plan.date - today) / 864e5);
       sub = days > 1 ? 'in ' + days + ' days' : days === 1 ? 'tomorrow' : days === 0 ? 'today' : '';
     }
-    set('#plan-when-sub', day || p.dateText ? [p.time, sub].filter(Boolean).join(', ') : '');
-    set('#plan-where', p.venue || 'Venue coming soon');
-    $('#plan-close-row').hidden = !close;
-    if (close) set('#plan-close', fmtDay(close));
+    set('#plan-when-sub', plan.date ? [plan.time, sub].filter(Boolean).join(', ') : '');
+    set('#plan-where', plan.venue || 'Venue coming soon');
+    $('#plan-close-row').hidden = !plan.deadline;
+    if (plan.deadline) set('#plan-close', fmtDay(plan.deadline));
     const rule = $('#rule-budget');
     rule.hidden = !money;
     if (money) rule.textContent = 'Gifts start at ' + money + '. There’s no upper limit, so get creative.';
-  }
+    if (wishList) { $('#wish-list').href = wishList; $('#mailroom').hidden = false; }
+  })();
 
   /* ----- the letter ----- */
   function readForm() {
@@ -1058,179 +1019,101 @@ button,input,textarea{font:inherit}
     return first;
   }
   function paintSig() { sig.textContent = text(F.name.value, LIMIT.name); }
-  function fill(w) {
-    F.name.value = w.name; F.w1.value = w.wishes[0] || ''; F.w2.value = w.wishes[1] || ''; F.w3.value = w.wishes[2] || ''; F.note.value = w.note || '';
+  function show(v) {
+    F.name.value = v.name; F.w1.value = v.wishes[0] || ''; F.w2.value = v.wishes[1] || ''; F.w3.value = v.wishes[2] || ''; F.note.value = v.note;
     for (const k in F) V[k].textContent = F[k].value;
     F.w2.closest('li').hidden = !F.w2.value;
     F.w3.closest('li').hidden = !F.w3.value;
     $('#ps-line').hidden = !F.note.value;
-    postedDate.textContent = w.updated ? fmtShort(new Date(w.updated)) : 'North Pole mailroom';
     paintSig();
   }
   function setMode(m, thunk) {
     mode = m;
-    const posted = m === 'posted';
-    letter.classList.toggle('is-posted', posted);
-    postedStamp.hidden = !posted;
-    postedStamp.classList.toggle('thunk', !!thunk && posted);
-    if (!posted) { F.w2.closest('li').hidden = false; F.w3.closest('li').hidden = false; $('#ps-line').hidden = false; }
+    const done = m === 'sealed';
+    letter.classList.toggle('is-posted', done);
+    sealedStamp.hidden = !done;
+    sealedStamp.classList.toggle('thunk', !!thunk && done);
+    if (!done) { F.w2.closest('li').hidden = false; F.w3.closest('li').hidden = false; $('#ps-line').hidden = false; }
     paintLetter();
   }
   function blockReason() {
-    if (!API) return 'The mailroom isn’t connected yet, so letters can’t be saved. If you’re the organiser, add your Google web app link to config.js.';
-    if (S.failed) return 'The mailroom can’t be reached right now. Reload the page to try again.';
-    if (S.closed) {
-      const d = parseDay(S.plan.deadline);
-      return 'The mailroom stopped taking letters' + (d ? ' on ' + fmtDay(d) : '') + '. Ask the organiser if you need a change.';
-    }
+    if (closedOn) return 'The mailroom stopped taking letters on ' + fmtDay(closedOn) + '. Ask the organiser if you need a change.';
+    if (form.state === 'missing') return 'The mailroom isn’t connected yet. If you’re the organiser, the Microsoft Forms link still needs to be added to this page.';
+    if (form.state === 'wrong') return 'The form link in this page isn’t a Microsoft Forms link. If you’re the organiser, use the one from Get Pre-filled URL.';
     return '';
   }
   function paintLetter() {
-    const posted = mode === 'posted', block = blockReason();
-    sendBtn.hidden = posted;
-    sendBtn.disabled = !!block || S.sending;
-    sendBtn.textContent = S.sending ? 'Sending…' : 'Seal and send';
-    editBtn.hidden = !posted || !!block;
-    cancelBtn.hidden = posted || !S.editing;
-    const close = parseDay(S.plan.deadline);
-    letterNote.textContent = posted
-      ? 'Your letter is with the mailroom' + (block ? '.' : '. You can edit it from this browser' + (close ? ' until ' + fmtDay(close) : '') + '.')
-      : S.loaded && !S.plan.wall ? 'Only the organiser will see your letter.'
-      : 'Everyone who has this link can read your name and wishes in the mailroom below.';
-    if (block) { formMsg.textContent = block; formMsg.hidden = false; }
-    else if (!formMsg.dataset.sticky) formMsg.hidden = true;
+    const done = mode === 'sealed', block = blockReason();
+    sendBtn.hidden = done;
+    sendBtn.disabled = !!block;
+    reopen.hidden = !done; editBtn.hidden = !done; copyBtn.hidden = !done;
+    letterNote.textContent = !done ? 'This opens a short Microsoft form with your letter filled in. Press Submit there to post it.'
+      : blocked ? 'Your browser stopped the form from opening. Use the button to open it, then press Submit there to post your letter.'
+      : form.prefill ? 'One more step: press Submit on the Microsoft form that opened in a new tab. Your letter isn’t posted until you do.'
+      : 'One more step: the Microsoft form has opened in a new tab. Copy your letter into it, then press Submit.';
+    formMsg.textContent = block; formMsg.hidden = !block;
   }
+  // Builds the form link with this letter in it: each sample answer in the organiser's link is replaced by the real one.
+  function formUrl(v) {
+    if (!form.prefill) return form.raw;
+    const tidy = s => s.replace(/"/g, '\'').replace(/\\/g, '/');   // the form link uses these two characters for its own syntax
+    const value = { name: v.name, w1: v.wishes[0] || '', w2: v.wishes[1] || '', w3: v.wishes[2] || '', note: v.note };
+    const q = form.raw.indexOf('?'), h = form.raw.indexOf('#', q);
+    const head = form.raw.slice(0, q + 1), tail = h < 0 ? '' : form.raw.slice(h);
+    return head + form.raw.slice(q + 1, h < 0 ? form.raw.length : h).split('&').map(part => {
+      const k = Object.keys(TOKEN).find(key => part.includes(TOKEN[key]));
+      if (!k) return part;
+      return value[k] ? part.split(TOKEN[k]).join(encodeURIComponent(tidy(value[k]))) : null;   // unanswered questions are left out
+    }).filter(part => part !== null).join('&') + tail;
+  }
+  const letterText = v => ['Name: ' + v.name].concat(v.wishes.map((w, i) => 'Wish ' + (i + 1) + ': ' + w), v.note ? ['P.S. ' + v.note] : []).join('\n');
+
   letter.addEventListener('input', e => {
-    dirty = true;
     const k = Object.keys(F).find(key => F[key] === e.target);
     if (k && !E[k].hidden) { E[k].hidden = true; F[k].removeAttribute('aria-invalid'); }
-    if (formMsg.dataset.sticky) { delete formMsg.dataset.sticky; formMsg.hidden = true; paintLetter(); }
     if (e.target === F.name) paintSig();
   });
-  letter.addEventListener('submit', async e => {
+  letter.addEventListener('submit', e => {
     e.preventDefault();
-    if (S.sending || mode === 'posted') return;
+    if (mode === 'sealed') return;
     const v = readForm(), first = showErrors(check(v));
     if (first) { first.focus(); return; }
     if (blockReason()) { paintLetter(); return; }
-    S.sending = true; paintLetter();
-    try {
-      const state = await call('save', { letter: { name: v.name, wishes: v.wishes.filter(Boolean), note: v.note } });
-      S.sending = false; S.editing = false; dirty = false;
-      S.last = JSON.stringify(state);
-      apply(state, true);
-      toast('Sealed and sent. Your letter is in the mailroom.');
-    } catch (err) {
-      S.sending = false;
-      formMsg.textContent = friendly(err);
-      formMsg.dataset.sticky = '1'; formMsg.hidden = false;
-      paintLetter();
-    }
+    last = { name: v.name, wishes: v.wishes.filter(Boolean), note: v.note };
+    const url = formUrl(last);
+    reopen.href = url;
+    let tab = null;
+    try { tab = window.open(url, '_blank'); } catch (err) { tab = null; }
+    if (tab) { try { tab.opener = null; } catch (err) { /* nothing to clear */ } }
+    blocked = !tab;
+    show(last);
+    setMode('sealed', true);
+    toast(blocked ? 'Sealed. Open the form to post it.' : 'Sealed. Press Submit on the form to post it.');
   });
-  editBtn.addEventListener('click', () => { S.editing = true; dirty = false; setMode('compose'); F.name.focus(); });
-  cancelBtn.addEventListener('click', () => {
-    S.editing = false; dirty = false; showErrors({});
-    if (S.mine) { fill(S.mine); setMode('posted'); } else setMode('compose');
+  reopen.addEventListener('click', () => { blocked = false; window.setTimeout(paintLetter, 0); });
+  editBtn.addEventListener('click', () => { setMode('compose'); F.name.focus(); });
+  copyBtn.addEventListener('click', async () => {
+    if (!last) return;
+    const body = letterText(last);
+    try { await navigator.clipboard.writeText(body); toast('Letter copied'); }
+    catch (err) {
+      const box = document.createElement('textarea');
+      box.value = body; box.setAttribute('readonly', ''); box.style.position = 'fixed'; box.style.opacity = '0';
+      document.body.appendChild(box); box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      box.remove();
+      toast(ok ? 'Letter copied' : 'Copying isn’t allowed in this browser. Select your letter and copy it by hand.');
+    }
   });
   $('#to-letter').addEventListener('click', () => {
     $('#write').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
     if (mode === 'compose') window.setTimeout(() => F.name.focus({ preventScroll: true }), reduce.matches ? 0 : 600);
   });
-
-  /* ----- the wall ----- */
-  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-  function tilt(seed) {
-    let h = 0;
-    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-    return ((h % 9) - 4) * .45;
-  }
-  const make = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-  function tagFor(w) {
-    const li = make('li', 'tag-wrap'), card = make('article', 'tag');
-    li.style.setProperty('--tilt', tilt(w.name) + 'deg');
-    if (w.mine) card.appendChild(make('p', 'tag-mine', 'Your letter'));
-    card.appendChild(make('h3', 'tag-name', w.name));
-    const ol = make('ol', 'tag-wishes');
-    w.wishes.forEach(x => ol.appendChild(make('li', '', x)));
-    card.appendChild(ol);
-    if (w.note) {
-      const ps = make('p', 'tag-note');
-      ps.appendChild(make('b', '', 'P.S. '));
-      ps.appendChild(document.createTextNode(w.note));
-      card.appendChild(ps);
-    }
-    li.appendChild(card);
-    return li;
-  }
-  function paintWall() {
-    const list = $('#tags'), note = $('#wall-note'), count = $('#count');
-    const all = S.letters.slice().sort((a, b) => a.mine ? -1 : b.mine ? 1 : byName(a, b));
-    const q = S.filter.trim().toLowerCase();
-    const shown = q ? all.filter(w => w.name.toLowerCase().includes(q)) : all;
-    const hiddenWall = S.loaded && !S.plan.wall;
-    list.textContent = '';
-    shown.forEach(w => list.appendChild(tagFor(w)));
-    $('#search-wrap').hidden = all.length < 8 && !q;
-    $('#mail-sub').textContent = hiddenWall ? 'Letters go straight to the organiser.'
-      : 'Every letter sent so far. Once you know who you’re buying for, look up their wishes here.';
-    count.textContent = S.count ? S.count + (S.count === 1 ? ' letter in the bag' : ' letters in the bag') : '';
-    let msg = '';
-    if (!API) msg = 'The mailroom isn’t connected yet.';
-    else if (S.failed) msg = 'The mailroom can’t be reached right now. Reload the page to try again.';
-    else if (!S.loaded) msg = 'Fetching the mailbag…';
-    else if (!S.count) msg = 'No letters yet. Yours could be the first one in the bag.';
-    else if (hiddenWall) msg = 'The organiser is keeping everyone’s wishes under wraps, so only your own letter shows here.';
-    else if (!shown.length) msg = 'No letter from anyone called “' + S.filter.trim() + '” yet.';
-    note.textContent = msg; note.hidden = !msg;
-  }
-  $('#search').addEventListener('input', e => { S.filter = e.target.value; paintWall(); });
-
-  /* ----- keep in step with the spreadsheet ----- */
-  function apply(state, thunk) {
-    state = state && typeof state === 'object' ? state : {};
-    const p = state.plan && typeof state.plan === 'object' ? state.plan : {};
-    S.plan = {
-      date: parseDay(p.date) ? p.date : '', dateText: text(p.dateText, 60), time: text(p.time, 30), venue: text(p.venue, 80),
-      minBudget: typeof p.minBudget === 'number' && p.minBudget > 0 ? Math.round(p.minBudget) : 0,
-      deadline: parseDay(p.deadline) ? p.deadline : '', wall: p.wall !== false
-    };
-    S.closed = !!state.closed;
-    S.letters = (Array.isArray(state.letters) ? state.letters : []).map(x => {
-      const name = text(x && x.name, LIMIT.name);
-      const wishes = Array.isArray(x && x.wishes) ? x.wishes.map(w => text(w, LIMIT.wish)).filter(Boolean).slice(0, 3) : [];
-      if (!name || !wishes.length) return null;
-      return { name, wishes, note: text(x.note, LIMIT.note), updated: typeof x.updated === 'number' ? x.updated : 0, mine: x.mine === true };
-    }).filter(Boolean);
-    S.count = Math.max(typeof state.count === 'number' ? state.count : 0, S.letters.length);
-    S.loaded = true; S.failed = false;
-    const had = S.mine;
-    S.mine = S.letters.find(l => l.mine) || null;
-    paintPlan();
-    if (S.mine && !S.editing && !S.sending && (mode === 'posted' || !dirty)) { fill(S.mine); setMode('posted', thunk); }
-    else if (!S.mine && had && mode === 'posted') { S.editing = false; setMode('compose'); }
-    else paintLetter();
-    paintWall();
-  }
-  async function refresh() {
-    if (!API) { paintPlan(); paintLetter(); paintWall(); return; }
-    try {
-      const state = await call('state'), print = JSON.stringify(state);
-      if (print === S.last) return;
-      S.last = print;
-      apply(state);
-    } catch (err) {
-      if (!S.loaded) { S.failed = true; paintPlan(); paintLetter(); paintWall(); }
-    }
-  }
-  refresh();
-  // Check for new letters once a minute for the first twenty minutes, then only when the tab is opened again.
-  let checks = 0;
-  window.setInterval(() => { if (API && !document.hidden && !S.sending && checks++ < 20) refresh(); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (API && !document.hidden && !S.sending) refresh(); });
+  paintLetter();
 
   paintPlayer();
 })();
 </script>
 </body>
 </html>
-
