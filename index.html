@@ -1009,7 +1009,7 @@ button,input,textarea{font:inherit}
     const money = p.minBudget ? '₹' + new Intl.NumberFormat('en-IN').format(p.minBudget) : '';
     set('#plan-budget', money ? money + '+' : 'Budget');
     set('#plan-budget-note', money ? 'minimum gift budget, with no upper limit' : 'to be announced');
-    set('#plan-when', day ? fmtDay(day) : p.dateText || 'Date coming soon');
+    set('#plan-when', day ? fmtDay(day) : p.dateText || 'December 18, 2026');
     let sub = '';
     if (day) {
       const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
